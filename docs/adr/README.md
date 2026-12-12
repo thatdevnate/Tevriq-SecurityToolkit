@@ -10,7 +10,7 @@ ADR that supersedes the old one.
 | [0002](0002-auditing-tool-alongside-defender.md) | Position as an auditing tool alongside Defender, not an antivirus | Accepted |
 | [0003](0003-least-privilege-user-mode.md) | Run as standard user in user mode only | Accepted |
 | [0004](0004-yara-x.md) | YARA-X for rule-based detection | Accepted |
-| [0005](0005-sqlite-rusqlite.md) | SQLite via rusqlite with refinery migrations | Accepted |
+| [0005](0005-sqlite-rusqlite.md) | SQLite via rusqlite with embedded migrations | Accepted |
 | [0006](0006-finding-and-verdict-model.md) | Unified Finding and Verdict model | Accepted |
 | [0007](0007-encrypted-quarantine-vault.md) | Encrypted, reversible quarantine vault | Accepted |
 | [0008](0008-scheduled-scans-task-scheduler.md) | Scheduled scans via Task Scheduler + CLI | Accepted |
