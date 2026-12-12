@@ -1,0 +1,54 @@
+[package]
+name = "tevriq-system"
+description = "Windows system inventory for Tevriq: processes, network, startup, signatures."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+tevriq-core.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+sysinfo = { version = "0.40", default-features = false, features = ["system", "user"] }
+rayon = "1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows = { version = "0.101", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_WinTrust",
+  "Win32_Security_Cryptography",
+  "Win32_Security_Cryptography_Catalog",
+  "Win32_Security_Cryptography_Sip",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Threading",
+  "Win32_System_Services",
+  "Win32_System_Environment",
+  "Win32_System_SystemInformation",
+  "Win32_System_WindowsProgramming",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
+  "Win32_System_TaskScheduler",
+  "Win32_UI_Shell",
+] }
+
+[lints.rust]
+# This crate wraps raw Win32 APIs. Every `unsafe` block carries a SAFETY comment.
+unsafe_code = "allow"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+undocumented_unsafe_blocks = "warn"
