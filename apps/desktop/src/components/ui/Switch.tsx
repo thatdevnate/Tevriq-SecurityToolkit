@@ -1,0 +1,43 @@
+import * as RadixSwitch from "@radix-ui/react-switch";
+import { useId } from "react";
+
+interface SwitchRowProps {
+  label: string;
+  description: string;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+/** A labelled setting row with an accessible toggle. */
+export function SwitchRow({
+  label,
+  description,
+  checked,
+  disabled,
+  onCheckedChange,
+}: SwitchRowProps) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-6 py-3.5">
+      <div className="min-w-0">
+        <label htmlFor={id} className="text-sm font-medium text-fg">
+          {label}
+        </label>
+        <p id={`${id}-desc`} className="mt-0.5 text-[13px] text-fg-muted">
+          {description}
+        </p>
+      </div>
+      <RadixSwitch.Root
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+        aria-describedby={`${id}-desc`}
+        className="relative h-5 w-9 shrink-0 rounded-full bg-border-strong transition-colors duration-150 data-[state=checked]:bg-accent disabled:opacity-50"
+      >
+        <RadixSwitch.Thumb className="block size-4 translate-x-0.5 rounded-full bg-fg shadow-sm transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
+      </RadixSwitch.Root>
+    </div>
+  );
+}
