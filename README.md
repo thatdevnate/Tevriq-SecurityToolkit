@@ -22,10 +22,29 @@ language. Built with Rust, Tauri, and React.
 - Local scan history, scheduled scans, and exportable reports
 - Optional VirusTotal hash lookups and AI-powered explanations (opt-in, your own API key)
 
+## Privacy
+
+- All results, history, and settings stay in `%LOCALAPPDATA%\Tevriq` on your PC.
+- No telemetry.
+- Online services are off by default, and each lookup asks for your permission.
+
+## Building from source
+
+Requires Windows 10/11, Rust (MSVC), Node.js 22.12+, and pnpm 9. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for full setup.
+
+```powershell
+pnpm install
+pnpm dev      # run with hot reload
+pnpm build    # produce an installer in target/release/bundle/nsis
+```
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Architecture Decision Records](docs/adr/README.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ## License
 

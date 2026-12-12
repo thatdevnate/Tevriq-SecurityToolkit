@@ -141,7 +141,8 @@ relevant `ms-settings:` page. There are no hidden factors.
 | Rules & hash sets | `%LOCALAPPDATA%\Tevriq\intel\` (bundled defaults shipped with installer) |
 | API keys | Windows Credential Manager (`keyring` crate) — never in SQLite or config files |
 
-Schema changes are applied by versioned migrations (`refinery`). Logs never
+Schema changes are applied by versioned, transactional SQL migrations keyed on
+`PRAGMA user_version`. Logs never
 contain file contents, API keys, or full command lines from other users.
 
 ---
@@ -176,7 +177,7 @@ A full threat model lives in `docs/THREAT_MODEL.md` (milestone M0).
 | Back end | Rust (stable, MSVC), Tokio, Rayon, `thiserror` / `anyhow`, `tracing` |
 | Windows APIs | `windows` crate, `wmi`, `sysinfo` |
 | Detection | `sha2`, `yara-x` |
-| Storage | SQLite via `rusqlite` (bundled) + `refinery` |
+| Storage | SQLite via `rusqlite` (bundled), embedded SQL migrations |
 | IPC typing | `tauri-specta` → generated TypeScript bindings |
 | Front end | React, TypeScript, Vite, Tailwind CSS v4, Radix UI primitives, TanStack Query / Table / Virtual, Zustand, React Router, `lucide-react` |
 | Quality | `rustfmt`, `clippy -D warnings`, Biome, `cargo nextest`, Vitest + Testing Library, WebdriverIO + `tauri-driver` |
