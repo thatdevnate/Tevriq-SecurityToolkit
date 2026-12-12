@@ -3,8 +3,10 @@
 //! This crate is platform-independent and has no knowledge of Tauri, SQLite,
 //! or Windows APIs. Every other crate builds on the types defined here.
 
+pub mod assess;
 pub mod finding;
 pub mod settings;
+pub mod system;
 
 pub use finding::{
     Confidence, DetectionSource, Evidence, Finding, FindingError, FindingId, FindingKind,
