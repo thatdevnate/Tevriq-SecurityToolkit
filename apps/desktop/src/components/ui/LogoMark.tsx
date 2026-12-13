@@ -1,30 +1,16 @@
-import { useId } from "react";
-
-/** Tevriq's mark: an open hexagonal aperture with a T, in the brand gradient. */
+/** Tevriq's mark: a lime hexagonal aperture with a T on a black tile. */
 export function LogoMark({ className }: { className?: string }) {
-  const id = useId();
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-brand-from)" />
-          <stop offset="0.55" stopColor="var(--color-brand-via)" />
-          <stop offset="1" stopColor="var(--color-brand-to)" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="var(--color-ink)" />
       <path
-        d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z"
+        d="M16 5.5 25.1 10.75v10.5L16 26.5 6.9 21.25v-10.5Z"
         fill="none"
-        stroke={`url(#${id})`}
-        strokeWidth="3"
+        stroke="var(--color-accent)"
+        strokeWidth="2.6"
         strokeLinejoin="round"
       />
-      <path
-        d="M11.5 12.5h9M16 12.5v8.5"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
+      <path d="M12.2 13h7.6M16 13v7" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
     </svg>
   );
 }

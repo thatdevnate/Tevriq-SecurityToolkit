@@ -7,8 +7,9 @@ All notable changes to Tevriq are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- Refreshed visual design: glass panels, brand gradient, and a dashboard
-  led by a live program-trust gauge and a ranked needs-attention list.
+- New light visual design: white cards, a lime accent, quick-access tiles,
+  and a dashboard led by a live program-trust gauge, a status legend,
+  per-area status bars, and a ranked needs-attention list.
 - **Hide personal details** privacy mode: replaces the Windows user name, PC
   name, profile folder, and this PC's public IP address in everything Tevriq
   shows.

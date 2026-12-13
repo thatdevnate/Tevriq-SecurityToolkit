@@ -20,7 +20,7 @@ export function SearchBox({ value, onChange, placeholder }: SearchBoxProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-full border border-border-strong bg-black/20 pr-4 pl-10 text-[13.5px] text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="h-9 w-full rounded-full border border-border bg-surface-raised pr-4 pl-10 text-[13.5px] text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
     </label>
   );
@@ -33,7 +33,7 @@ interface SegmentedProps<T extends string> {
   label: string;
 }
 
-/** Filter chips. The active chip carries the brand gradient. */
+/** Tabs on a soft track; the active tab is a raised white pill. */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -41,11 +41,15 @@ export function Segmented<T extends string>({
   label,
 }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="inline-flex flex-wrap gap-0.5 rounded-full bg-track p-1"
+    >
       {options.map((option) => {
         const active = option.value === value;
         return (
-          // biome-ignore lint/a11y/useSemanticElements: styled chip radio group
+          // biome-ignore lint/a11y/useSemanticElements: styled tab-like radio group
           <button
             key={option.value}
             type="button"
@@ -53,20 +57,20 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13.5px] whitespace-nowrap transition-[background-color,border-color,color] duration-150",
-              active
-                ? "bg-brand border border-transparent text-white shadow-[0_8px_22px_-10px_rgb(255_95_162/0.75)]"
-                : "border border-border-strong text-fg-muted hover:border-fg-subtle hover:text-fg",
+              "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] whitespace-nowrap transition-[background-color,color,box-shadow] duration-150",
+              active ? "bg-surface text-fg shadow-(--shadow-pop)" : "text-fg-muted hover:text-fg",
             )}
           >
             {option.label}
             {option.count !== undefined && (
-              <>
-                <span aria-hidden className={active ? "text-white/70" : "text-fg-subtle"}>
-                  ·
-                </span>
-                <span className="tabular-nums">{option.count}</span>
-              </>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-[11.5px] tabular-nums",
+                  active ? "bg-accent text-accent-fg" : "text-fg-subtle",
+                )}
+              >
+                {option.count}
+              </span>
             )}
           </button>
         );

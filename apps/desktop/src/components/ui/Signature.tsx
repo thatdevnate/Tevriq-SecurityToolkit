@@ -3,9 +3,9 @@ import type { SignatureInfo } from "@/lib/bindings";
 import { cn } from "@/lib/cn";
 
 const styles = {
-  valid: { icon: BadgeCheck, className: "text-ok", label: "Signed" },
-  invalid: { icon: BadgeX, className: "text-danger", label: "Invalid signature" },
-  unsigned: { icon: CircleDashed, className: "text-warn", label: "Not signed" },
+  valid: { icon: BadgeCheck, className: "text-ok-text", label: "Signed" },
+  invalid: { icon: BadgeX, className: "text-danger-text", label: "Invalid signature" },
+  unsigned: { icon: CircleDashed, className: "text-warn-text", label: "Not signed" },
   unavailable: { icon: FileQuestion, className: "text-fg-subtle", label: "Not inspected" },
 } as const;
 

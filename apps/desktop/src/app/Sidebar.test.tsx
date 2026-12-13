@@ -12,10 +12,10 @@ describe("Sidebar", () => {
       .map((link) => link.textContent?.replace(/v\d+\.\d+$/, ""));
     expect(labels).toEqual([
       "Dashboard",
-      "Scan",
       "Processes",
       "Network",
       "Startup",
+      "Scan",
       "Security Health",
       "Quarantine",
       "History",

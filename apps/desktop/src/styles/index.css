@@ -1,50 +1,57 @@
 @import "tailwindcss";
 
 /*
- * Tevriq design tokens.
+ * Tevriq design tokens: light theme.
  *
- * Deep indigo canvas with a soft aurora, frosted-glass panels, and a single
- * brand gradient (coral -> pink -> violet). The gradient is reserved for brand
- * and interaction: active filters, primary actions, the trust gauge, the
- * logo. Severity colors (ok / warn / danger) are separate and always paired
- * with an icon and a label, so a highlighted control can never be mistaken
- * for a threat.
+ * Off-white canvas with a faint mint/peach wash, white cards, thin geometric
+ * type, and one bright lime accent for brand and selection. Status colors are
+ * a separate, color-blind-validated set (ok / info / warn / danger) and always
+ * ship with an icon and a label, so the selection accent is never read as a
+ * security verdict.
  */
 @theme {
-  --font-sans: "Inter Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Outfit Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
 
-  --color-bg: #0e0a1c;
-  --color-panel: #171128;
-  --color-surface: #ffffff0b;
-  --color-surface-raised: #ffffff12;
-  --color-surface-hover: #ffffff17;
-  --color-border: #ffffff14;
-  --color-border-strong: #ffffff26;
+  --color-bg: #f3f4f1;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7f8f5;
+  --color-surface-hover: #f1f2ee;
+  --color-track: #eef0ea;
+  --color-border: #e8e9e4;
+  --color-border-strong: #d9dbd4;
 
-  --color-fg: #f5f2fb;
-  --color-fg-muted: #b9b1cc;
-  --color-fg-subtle: #847c9b;
+  --color-fg: #141613;
+  --color-fg-muted: #5d6259;
+  --color-fg-subtle: #959a90;
 
-  --color-brand-from: #ffa06b;
-  --color-brand-via: #ff5fa2;
-  --color-brand-to: #c054f0;
-  --color-accent: #ff6fae;
-  --color-accent-hover: #ff8dbf;
-  --color-accent-muted: #ff6fae24;
+  --color-ink: #121411;
+  --color-accent: #7ce35a;
+  --color-accent-hover: #6cd64a;
+  --color-accent-muted: #7ce35a2e;
+  --color-accent-fg: #0f1a0b;
 
-  --color-ok: #3dd6a3;
-  --color-ok-muted: #3dd6a31f;
-  --color-warn: #f7b955;
-  --color-warn-muted: #f7b9551f;
-  --color-danger: #ff4d5e;
-  --color-danger-muted: #ff4d5e24;
-  --color-info: #a9a2c2;
-  --color-info-muted: #a9a2c21f;
+  /* Status: validated together (CVD-separated). Text variants meet contrast. */
+  --color-ok: #16a34a;
+  --color-ok-text: #15803d;
+  --color-ok-muted: #16a34a1a;
+  --color-info: #3b82f6;
+  --color-info-text: #2563eb;
+  --color-info-muted: #3b82f61a;
+  --color-warn: #f59e0b;
+  --color-warn-text: #b45309;
+  --color-warn-muted: #f59e0b1f;
+  --color-danger: #e5484d;
+  --color-danger-text: #c62a2f;
+  --color-danger-muted: #e5484d1a;
 
-  --radius-panel: 22px;
+  --radius-panel: 20px;
   --radius-card: 18px;
   --radius-control: 12px;
+
+  --shadow-card: 0 1px 2px rgb(20 22 19 / 0.04), 0 8px 24px -12px rgb(20 22 19 / 0.08);
+  --shadow-pop: 0 1px 2px rgb(20 22 19 / 0.06), 0 4px 12px -2px rgb(20 22 19 / 0.1);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade-in: fade-in 220ms var(--ease-out) both;
@@ -71,29 +78,31 @@
   }
 }
 
-/* Frosted-glass panel. */
+/* White card surface. Named `glass` historically; kept for every call site. */
 @utility glass {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  backdrop-filter: blur(28px) saturate(140%);
+  box-shadow: var(--shadow-card);
 }
 
-/* The brand gradient as a fill. */
+/* The brand accent as a fill, with readable text on it. */
 @utility bg-brand {
-  background-image: linear-gradient(
-    120deg,
-    var(--color-brand-from) 0%,
-    var(--color-brand-via) 55%,
-    var(--color-brand-to) 100%
-  );
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
 }
 
-/* Small uppercase section label ("OVERALL", "META DATA"). */
+/* Card and section titles. */
 @utility eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--color-fg);
+}
+
+/* Small muted label (table headers, legends). */
+@utility label-muted {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-fg-subtle);
 }
 
@@ -105,23 +114,21 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
 
   body {
     overflow: hidden;
     user-select: none;
-    /* Aurora: three soft color fields behind the glass panels. */
+    /* A faint mint and peach wash, as in the reference, over the canvas. */
     background:
-      radial-gradient(55% 50% at 92% -8%, rgb(168 85 247 / 0.32), transparent 70%),
-      radial-gradient(45% 45% at -6% 108%, rgb(236 72 153 / 0.26), transparent 70%),
-      radial-gradient(40% 35% at 55% 115%, rgb(99 102 241 / 0.2), transparent 70%), var(--color-bg);
+      radial-gradient(45% 40% at 88% -6%, rgb(190 242 200 / 0.55), transparent 70%),
+      radial-gradient(40% 36% at 62% -10%, rgb(255 222 196 / 0.5), transparent 70%), var(--color-bg);
   }
 
   .selectable,
@@ -131,7 +138,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 

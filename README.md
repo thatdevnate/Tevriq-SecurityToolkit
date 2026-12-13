@@ -7,12 +7,12 @@
 **See what's running, what starts with Windows, and what's talking to the internet,<br>with every finding explained.**
 
 [![CI](https://github.com/thatdevnate/Tevriq-SecurityToolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thatdevnate/Tevriq-SecurityToolkit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/thatdevnate/Tevriq-SecurityToolkit?include_prereleases&label=release&color=ff5fa2)](https://github.com/thatdevnate/Tevriq-SecurityToolkit/releases)
-[![License: MIT](https://img.shields.io/github/license/thatdevnate/Tevriq-SecurityToolkit?color=c054f0)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/thatdevnate/Tevriq-SecurityToolkit?include_prereleases&label=release&color=7ce35a)](https://github.com/thatdevnate/Tevriq-SecurityToolkit/releases)
+[![License: MIT](https://img.shields.io/github/license/thatdevnate/Tevriq-SecurityToolkit?color=121411)](LICENSE)
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d6)
-![Built with Rust and Tauri](https://img.shields.io/badge/built%20with-Rust%20%C2%B7%20Tauri%202%20%C2%B7%20React-ffa06b)
+![Built with Rust and Tauri](https://img.shields.io/badge/built%20with-Rust%20%C2%B7%20Tauri%202%20%C2%B7%20React-5d6259)
 
-<img src="docs/screenshots/dashboard.png" alt="Tevriq dashboard showing a program-trust gauge at 83% verified, an empty needs-attention list, and counts of running programs, third-party startup entries, and internet connections" width="900">
+<img src="docs/screenshots/dashboard.png" alt="Tevriq dashboard: a program-trust gauge showing 81% of running programs verified, counts of trusted, unknown, and suspicious programs, per-area status bars for programs, startup entries, and connections, and an empty needs-attention list" width="900">
 
 </div>
 

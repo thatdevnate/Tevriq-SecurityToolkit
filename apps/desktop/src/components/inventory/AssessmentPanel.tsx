@@ -61,14 +61,14 @@ export function FileActions({ path }: { path: string | null | undefined }) {
       </Button>
       <Button size="sm" variant="ghost" onClick={copy}>
         {copied ? (
-          <Check aria-hidden className="size-3.5 text-ok" />
+          <Check aria-hidden className="size-3.5 text-ok-text" />
         ) : (
           <Copy aria-hidden className="size-3.5" />
         )}
         {copied ? "Copied" : "Copy path"}
       </Button>
       {reveal.error && (
-        <p role="alert" className="w-full text-[12px] text-danger">
+        <p role="alert" className="w-full text-[12px] text-danger-text">
           {reveal.error.message}
         </p>
       )}

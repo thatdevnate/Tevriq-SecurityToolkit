@@ -61,7 +61,7 @@ export function DataTable<T>({
   return (
     <div className="overflow-x-auto">
       <table aria-label={label} className="w-full border-collapse text-[13.5px]">
-        <thead className="sticky top-0 z-10 bg-panel/95 backdrop-blur">
+        <thead className="sticky top-0 z-10 bg-panel">
           <tr className="border-b border-border">
             {columns.map((column) => {
               const active = sort?.id === column.id;
@@ -72,7 +72,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={active ? (sort?.desc ? "descending" : "ascending") : undefined}
                   className={cn(
-                    "h-10 px-3 text-[10.5px] font-semibold tracking-[0.14em] whitespace-nowrap text-fg-subtle uppercase first:pl-6 last:pr-6",
+                    "h-10 px-3 text-[12px] font-medium whitespace-nowrap text-fg-subtle first:pl-6 last:pr-6",
                     column.align === "right" ? "text-right" : "text-left",
                     column.className,
                   )}
@@ -118,9 +118,9 @@ export function DataTable<T>({
                     : undefined
                 }
                 className={cn(
-                  "border-b border-white/[0.06] transition-colors duration-100 last:border-0",
+                  "border-b border-border transition-colors duration-100 last:border-0",
                   onRowClick &&
-                    "cursor-pointer hover:bg-white/[0.045] focus-visible:outline-offset-[-2px]",
+                    "cursor-pointer hover:bg-surface-hover focus-visible:outline-offset-[-2px]",
                   selected && "bg-accent-muted",
                 )}
               >
