@@ -1,15 +1,60 @@
-import { CircleCheck, Cpu, Globe, Power, ScanSearch } from "lucide-react";
+import {
+  ChevronRight,
+  CircleCheck,
+  Cpu,
+  Globe,
+  type LucideIcon,
+  Network,
+  Power,
+  ShieldCheck,
+  TriangleAlert,
+} from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { navigation } from "@/app/navigation";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Gauge } from "@/components/ui/Gauge";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { type Segment, SegmentBar } from "@/components/ui/SegmentBar";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StatTile } from "@/components/ui/StatTile";
 import { VerdictBadge } from "@/components/ui/StatusBadge";
 import { useConnections, useProcesses, useStartupItems } from "@/features/system/hooks";
 import type { Verdict } from "@/lib/bindings";
+
+const rank: Record<Verdict, number> = { malicious: 4, pua: 3, suspicious: 2, unknown: 1, clean: 0 };
+const needsAttention = (v: Verdict) => rank[v] >= rank.suspicious;
+
+/** Verdict groups shown in the legend and bars, in severity order. */
+const GROUPS = [
+  { key: "clean", label: "Trusted", className: "bg-ok", match: (v: Verdict) => v === "clean" },
+  {
+    key: "unknown",
+    label: "Unknown",
+    className: "bg-info",
+    match: (v: Verdict) => v === "unknown",
+  },
+  {
+    key: "suspicious",
+    label: "Suspicious",
+    className: "bg-warn",
+    match: (v: Verdict) => v === "suspicious" || v === "pua",
+  },
+  {
+    key: "malicious",
+    label: "Threat",
+    className: "bg-danger",
+    match: (v: Verdict) => v === "malicious",
+  },
+] as const;
+
+function toSegments(verdicts: Verdict[]): Segment[] {
+  return GROUPS.map((g) => ({
+    key: g.key,
+    label: g.label,
+    className: g.className,
+    value: verdicts.filter(g.match).length,
+  }));
+}
 
 interface AttentionItem {
   key: string;
@@ -19,11 +64,37 @@ interface AttentionItem {
   to: string;
 }
 
-const rank: Record<Verdict, number> = { malicious: 4, pua: 3, suspicious: 2, unknown: 1, clean: 0 };
-const needsAttention = (v: Verdict) => rank[v] >= rank.suspicious;
-
-function isMicrosoftClean(signer: string | null, verdict: Verdict) {
-  return verdict === "clean" && (signer ?? "").toLowerCase().startsWith("microsoft");
+function CoverageRow({
+  icon: Icon,
+  label,
+  total,
+  segments,
+  to,
+}: {
+  icon: LucideIcon;
+  label: string;
+  total: number | undefined;
+  segments: Segment[] | undefined;
+  to: string;
+}) {
+  return (
+    <Link to={to} className="group -mx-2 block rounded-xl px-2 py-2 hover:bg-surface-raised">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-[13.5px] whitespace-nowrap text-fg-muted group-hover:text-fg">
+          <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
+          <span className="truncate">{label}</span>
+        </span>
+        <span className="text-[22px] leading-none font-light tracking-[-0.02em] tabular-nums">
+          {total ?? "–"}
+        </span>
+      </div>
+      {segments ? (
+        <SegmentBar segments={segments} label={label} />
+      ) : (
+        <Skeleton className="h-2 w-full rounded-full" />
+      )}
+    </Link>
+  );
 }
 
 export function DashboardPage() {
@@ -31,45 +102,43 @@ export function DashboardPage() {
   const startup = useStartupItems();
   const connections = useConnections(false);
 
+  const processVerdicts = processes.data?.map((p) => p.assessment.verdict);
+  const startupVerdicts = startup.data?.map((s) => s.assessment.verdict);
+  const connectionVerdicts = connections.data?.map((c) => c.processVerdict ?? "unknown");
+
   const trust = useMemo(() => {
-    const all = processes.data;
-    if (!all) return null;
-    const verified = all.filter((p) => p.signature.status === "valid").length;
-    const uninspectable = all.filter((p) => p.signature.status === "unavailable").length;
-    return {
-      total: all.length,
-      verified,
-      uninspectable,
-      other: all.length - verified - uninspectable,
-    };
+    if (!processes.data) return null;
+    const total = processes.data.length;
+    const verified = processes.data.filter((p) => p.signature.status === "valid").length;
+    return { total, verified, share: total ? verified / total : 0 };
   }, [processes.data]);
+
+  const legend = processVerdicts ? toSegments(processVerdicts) : null;
 
   const attention = useMemo<AttentionItem[] | null>(() => {
     if (!processes.data || !startup.data) return null;
-    const fromProcesses = processes.data
-      .filter((p) => needsAttention(p.assessment.verdict))
-      .map((p) => ({
-        key: `p-${p.pid}`,
-        title: p.name,
-        subtitle: `Running program · PID ${p.pid}`,
-        verdict: p.assessment.verdict,
-        to: "/processes",
-      }));
-    const fromStartup = startup.data
-      .filter((s) => needsAttention(s.assessment.verdict))
-      .map((s) => ({
-        key: `s-${s.id}`,
-        title: s.name,
-        subtitle: "Starts automatically",
-        verdict: s.assessment.verdict,
-        to: "/startup",
-      }));
-    return [...fromProcesses, ...fromStartup].sort((a, b) => rank[b.verdict] - rank[a.verdict]);
+    return [
+      ...processes.data
+        .filter((p) => needsAttention(p.assessment.verdict))
+        .map((p) => ({
+          key: `p-${p.pid}`,
+          title: p.name,
+          subtitle: `Running · PID ${p.pid}`,
+          verdict: p.assessment.verdict,
+          to: "/processes",
+        })),
+      ...startup.data
+        .filter((s) => needsAttention(s.assessment.verdict))
+        .map((s) => ({
+          key: `s-${s.id}`,
+          title: s.name,
+          subtitle: "Starts automatically",
+          verdict: s.assessment.verdict,
+          to: "/startup",
+        })),
+    ].sort((a, b) => rank[b.verdict] - rank[a.verdict]);
   }, [processes.data, startup.data]);
 
-  const thirdPartyStartup = startup.data?.filter(
-    (s) => !isMicrosoftClean(s.signature.signer, s.assessment.verdict),
-  ).length;
   const internet = connections.data?.filter(
     (c) => c.state === "established" && c.remoteScope === "public",
   ).length;
@@ -83,156 +152,159 @@ export function DashboardPage() {
         description="What is running, what starts with Windows, and what deserves a closer look."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
           <CardHeader
+            icon={ShieldCheck}
+            tone="lime"
             title="Program trust"
             action={
-              trust && (
-                <span className="rounded-full border border-accent/40 bg-accent-muted px-3 py-1 text-[12px] text-fg">
-                  {trust.verified} of {trust.total} verified
-                </span>
-              )
+              <span className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[12px] text-fg-muted">
+                <span aria-hidden className="size-1.5 rounded-full bg-ok" />
+                Live
+              </span>
             }
           />
-          <CardBody className="pt-1">
+          <CardBody className="grid items-center gap-8 pt-2 md:grid-cols-[200px_92px_minmax(0,1fr)]">
             {trust ? (
-              <>
-                <Gauge
-                  value={trust.total ? trust.verified / trust.total : 0}
-                  figure={`${trust.total ? Math.round((trust.verified / trust.total) * 100) : 0}%`}
-                  caption="Verified"
-                  label={`${trust.verified} of ${trust.total} running programs carry a valid digital signature.`}
-                />
-                <dl className="-mt-6 grid grid-cols-2 gap-3 text-[12.5px]">
-                  <div className="flex items-center gap-2">
-                    <span aria-hidden className="bg-brand size-2.5 rounded-full" />
-                    <dt className="text-fg-muted">Signed and trusted</dt>
-                    <dd className="ml-auto tabular-nums">{trust.verified}</dd>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className="size-2.5 rounded-full bg-[repeating-linear-gradient(-45deg,rgb(255_255_255/0.4)_0_2px,transparent_2px_4px)] ring-1 ring-white/25"
-                    />
-                    <dt className="text-fg-muted">Not verified</dt>
-                    <dd className="ml-auto tabular-nums">{trust.total - trust.verified}</dd>
-                  </div>
-                </dl>
-                <p className="mt-4 text-[12.5px] leading-relaxed text-fg-subtle">
-                  {trust.uninspectable} are protected or system-owned and can only be checked with
-                  administrator rights; {trust.other} are unsigned. Unsigned is common and not by
-                  itself a problem.
-                </p>
-              </>
+              <Gauge
+                value={trust.share}
+                figure={`${Math.round(trust.share * 100)}%`}
+                caption="verified"
+                label={`${trust.verified} of ${trust.total} running programs carry a valid digital signature.`}
+              />
             ) : (
-              <div className="grid place-items-center py-10">
-                <Skeleton className="size-56 rounded-full" />
-              </div>
+              <Skeleton className="mx-auto size-52 rounded-full" />
             )}
-          </CardBody>
-        </Card>
 
-        <Card className="flex flex-col">
-          <CardHeader title="Needs attention" />
-          <CardBody className="flex-1">
-            {!attention ? (
-              <div className="space-y-2.5">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-(--radius-control)" />
-                ))}
-              </div>
-            ) : attention.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-                <div className="grid size-12 place-items-center rounded-2xl bg-ok-muted">
-                  <CircleCheck aria-hidden className="size-6 text-ok" />
+            <dl className="space-y-4" aria-label="Running programs by status">
+              {(legend ?? GROUPS.map((g) => ({ ...g, value: undefined }))).map((g) => (
+                <div key={g.key}>
+                  <dt className="flex items-center gap-1.5 text-[12px] text-fg-subtle">
+                    <span aria-hidden className={`size-2 rounded-[3px] ${g.className}`} />
+                    {g.label}
+                  </dt>
+                  <dd className="mt-0.5 text-[20px] leading-tight font-light tabular-nums">
+                    {g.value ?? "–"}
+                  </dd>
                 </div>
-                <p className="mt-3 text-[15px] font-medium">Nothing needs your attention</p>
-                <p className="mt-1 max-w-sm text-[13px] text-fg-muted">
-                  No running program or startup entry matched a suspicious pattern.
-                </p>
-              </div>
-            ) : (
-              <ol className="space-y-2.5">
-                {attention.slice(0, 5).map((item, index) => (
-                  <li key={item.key}>
-                    <Link
-                      to={item.to}
-                      className="flex items-center gap-4 rounded-(--radius-control) border border-border bg-white/[0.035] px-4 py-3 transition-colors hover:border-accent/50 hover:bg-white/[0.06]"
-                    >
-                      <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border-strong text-fg-muted">
-                        {item.to === "/startup" ? (
-                          <Power aria-hidden className="size-4" strokeWidth={1.75} />
-                        ) : (
-                          <Cpu aria-hidden className="size-4" strokeWidth={1.75} />
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px]">
-                          <span className="text-fg-subtle">#{index + 1} · </span>
-                          {item.title}
-                        </span>
-                        <span className="block truncate text-[12.5px] text-fg-subtle">
-                          {item.subtitle}
-                        </span>
-                      </span>
-                      <VerdictBadge verdict={item.verdict} />
-                    </Link>
-                  </li>
-                ))}
-                {attention.length > 5 && (
-                  <li className="pt-1 text-[12.5px] text-fg-subtle">
-                    and {attention.length - 5} more on the Processes and Startup pages
-                  </li>
-                )}
-              </ol>
-            )}
+              ))}
+            </dl>
+
+            <div>
+              <div className="label-muted mb-1">By area</div>
+              <CoverageRow
+                icon={Cpu}
+                label="Programs"
+                to="/processes"
+                total={processes.data?.length}
+                segments={processVerdicts && toSegments(processVerdicts)}
+              />
+              <CoverageRow
+                icon={Power}
+                label="Startup"
+                to="/startup"
+                total={startup.data?.length}
+                segments={startupVerdicts && toSegments(startupVerdicts)}
+              />
+              <CoverageRow
+                icon={Network}
+                label="Connections"
+                to="/network"
+                total={connections.data?.length}
+                segments={connectionVerdicts && toSegments(connectionVerdicts)}
+              />
+            </div>
           </CardBody>
         </Card>
-      </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <StatTile
-          label="Running programs"
-          icon={Cpu}
-          to="/processes"
-          value={processes.data?.length}
-          detail={trust ? `${trust.verified} with a trusted signature` : "Loading"}
-        />
-        <StatTile
-          label="Third-party startup"
-          icon={Power}
-          to="/startup"
-          value={thirdPartyStartup}
-          detail={startup.data ? `of ${startup.data.length} auto-start entries` : "Loading"}
-        />
-        <StatTile
-          label="Internet connections"
-          icon={Globe}
-          to="/network"
-          value={internet}
-          detail={listening !== undefined ? `${listening} ports listening` : "Loading"}
-        />
+        <div className="grid content-start gap-4">
+          <Card>
+            <CardHeader icon={TriangleAlert} tone="amber" title="Needs attention" />
+            <CardBody>
+              {!attention ? (
+                <div className="space-y-2">
+                  {[0, 1, 2].map((i) => (
+                    <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                  ))}
+                </div>
+              ) : attention.length === 0 ? (
+                <div className="flex items-start gap-3 rounded-xl bg-ok-muted px-4 py-3.5">
+                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok-text" />
+                  <div>
+                    <p className="text-[14px] font-medium">Nothing needs your attention</p>
+                    <p className="mt-0.5 text-[12.5px] text-fg-muted">
+                      No running program or startup entry matched a suspicious pattern.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <ul className="-mx-2">
+                  {attention.slice(0, 5).map((item) => (
+                    <li key={item.key}>
+                      <Link
+                        to={item.to}
+                        className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-surface-raised"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[14px]">{item.title}</span>
+                          <span className="block truncate text-[12px] text-fg-subtle">
+                            {item.subtitle}
+                          </span>
+                        </span>
+                        <VerdictBadge verdict={item.verdict} />
+                        <ChevronRight aria-hidden className="size-4 text-fg-subtle" />
+                      </Link>
+                    </li>
+                  ))}
+                  {attention.length > 5 && (
+                    <li className="px-2 pt-1 text-[12px] text-fg-subtle">
+                      and {attention.length - 5} more
+                    </li>
+                  )}
+                </ul>
+              )}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader icon={Globe} tone="blue" title="Internet connections" />
+            <CardBody>
+              <Link to="/network" className="group block">
+                <div className="text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums">
+                  {internet ?? <Skeleton className="h-16 w-32" />}
+                </div>
+                <p className="mt-3 flex items-center justify-between text-[13px] text-fg-muted group-hover:text-fg">
+                  {listening !== undefined
+                    ? `Active now · ${listening} ports listening`
+                    : "Loading"}
+                  <ChevronRight aria-hidden className="size-4 text-fg-subtle" />
+                </p>
+              </Link>
+            </CardBody>
+          </Card>
+        </div>
       </div>
 
       <Card className="mt-4">
-        <CardHeader title="Coming next" />
+        <CardHeader
+          title="Coming next"
+          description="Modules on the roadmap and the release that delivers them."
+        />
         <CardBody className="flex flex-wrap gap-2">
           {upcoming.map((item) => (
             <Link
               key={item.path}
               to={item.path}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-border-strong px-4 text-[13.5px] text-fg-muted transition-colors hover:border-fg-subtle hover:text-fg"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-3.5 text-[13.5px] text-fg-muted transition-colors hover:bg-surface-raised hover:text-fg"
             >
-              <item.icon aria-hidden className="size-4" strokeWidth={1.75} />
+              <item.icon aria-hidden className="size-4" strokeWidth={1.8} />
               {item.label}
-              <span className="text-fg-subtle">· {item.plannedFor}</span>
+              <span className="rounded-full bg-track px-1.5 text-[11px] text-fg-subtle">
+                {item.plannedFor}
+              </span>
             </Link>
           ))}
-          <span className="inline-flex h-9 items-center gap-2 px-2 text-[12.5px] text-fg-subtle">
-            <ScanSearch aria-hidden className="size-4" />
-            Security score arrives with Security Health
-          </span>
         </CardBody>
       </Card>
     </>

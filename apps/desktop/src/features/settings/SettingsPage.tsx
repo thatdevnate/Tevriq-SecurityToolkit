@@ -32,7 +32,7 @@ export function SettingsPage() {
           role="alert"
           className="mb-4 flex items-start gap-3 rounded-(--radius-card) border border-danger/30 bg-danger-muted px-4 py-3 text-[13px] text-fg"
         >
-          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger-text" />
           <span>{(settings.error ?? update.error)?.message}</span>
         </div>
       )}

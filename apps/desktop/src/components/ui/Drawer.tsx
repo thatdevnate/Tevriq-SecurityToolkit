@@ -30,7 +30,7 @@ export function Drawer({ title, subtitle, onClose, children, footer }: DrawerPro
       ref={ref}
       tabIndex={-1}
       aria-label="Details"
-      className="fixed inset-y-3 right-3 z-30 flex w-[460px] max-w-[calc(100%-1.5rem)] animate-fade-in flex-col rounded-(--radius-panel) border border-border-strong bg-panel/90 shadow-2xl shadow-black/50 backdrop-blur-2xl outline-none"
+      className="fixed inset-y-3 right-3 z-30 flex w-[460px] max-w-[calc(100%-1.5rem)] animate-fade-in flex-col rounded-(--radius-panel) border border-border bg-panel shadow-[0_24px_60px_-20px_rgb(20_22_19/0.25)] outline-none"
     >
       <div className="flex items-start gap-3 border-b border-border px-6 py-5">
         <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
 
 export function CodeBlock({ children }: { children: string }) {
   return (
-    <pre className="max-h-40 overflow-auto rounded-(--radius-control) border border-border bg-black/25 px-3.5 py-2.5 font-mono text-[12px] leading-relaxed break-all whitespace-pre-wrap text-fg-muted">
+    <pre className="max-h-40 overflow-auto rounded-(--radius-control) border border-border bg-surface-raised px-3.5 py-2.5 font-mono text-[12px] leading-relaxed break-all whitespace-pre-wrap text-fg-muted">
       {children}
     </pre>
   );

@@ -22,7 +22,10 @@ export function Notice({ tone = "info", children, className }: NoticeProps) {
     >
       <Icon
         aria-hidden
-        className={cn("mt-0.5 size-4 shrink-0", tone === "error" ? "text-danger" : "text-accent")}
+        className={cn(
+          "mt-0.5 size-4 shrink-0",
+          tone === "error" ? "text-danger-text" : "text-info-text",
+        )}
       />
       <div className="min-w-0">{children}</div>
     </div>

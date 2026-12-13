@@ -10,10 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white shadow-[0_8px_24px_-10px_rgb(255_95_162/0.7)] hover:brightness-110",
-  secondary: "border border-border-strong bg-surface-raised text-fg hover:bg-surface-hover",
+  primary: "bg-brand shadow-(--shadow-pop) hover:bg-accent-hover",
+  secondary: "border border-border-strong bg-surface text-fg hover:bg-surface-hover",
   ghost: "text-fg-muted hover:bg-surface-hover hover:text-fg",
-  danger: "border border-danger/40 bg-danger-muted text-danger hover:bg-danger/20",
+  danger: "border border-danger/40 bg-danger-muted text-danger-text hover:bg-danger/15",
 };
 
 const sizes: Record<Size, string> = {
