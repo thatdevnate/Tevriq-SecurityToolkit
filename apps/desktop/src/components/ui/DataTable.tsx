@@ -60,8 +60,8 @@ export function DataTable<T>({
 
   return (
     <div className="overflow-x-auto">
-      <table aria-label={label} className="w-full border-collapse text-[13px]">
-        <thead className="sticky top-0 z-10 bg-surface">
+      <table aria-label={label} className="w-full border-collapse text-[13.5px]">
+        <thead className="sticky top-0 z-10 bg-panel">
           <tr className="border-b border-border">
             {columns.map((column) => {
               const active = sort?.id === column.id;
@@ -72,7 +72,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={active ? (sort?.desc ? "descending" : "ascending") : undefined}
                   className={cn(
-                    "h-9 px-3 text-[11.5px] font-medium whitespace-nowrap text-fg-subtle first:pl-5 last:pr-5",
+                    "h-10 px-3 text-[12px] font-medium whitespace-nowrap text-fg-subtle first:pl-6 last:pr-6",
                     column.align === "right" ? "text-right" : "text-left",
                     column.className,
                   )}
@@ -118,18 +118,18 @@ export function DataTable<T>({
                     : undefined
                 }
                 className={cn(
-                  "border-b border-border/60 transition-colors duration-100 last:border-0",
+                  "border-b border-border transition-colors duration-100 last:border-0",
                   onRowClick &&
-                    "cursor-pointer hover:bg-surface-hover/60 focus-visible:outline-offset-[-2px]",
-                  selected && "bg-surface-hover",
+                    "cursor-pointer hover:bg-surface-hover focus-visible:outline-offset-[-2px]",
+                  selected && "bg-accent-muted",
                 )}
               >
                 {columns.map((column) => (
                   <td
                     key={column.id}
                     className={cn(
-                      "px-3 first:pl-5 last:pr-5",
-                      compact ? "py-1.5" : "py-2.5",
+                      "px-3 first:pl-6 last:pr-6",
+                      compact ? "py-2" : "py-3",
                       column.align === "right" && "text-right tabular-nums",
                       column.className,
                     )}

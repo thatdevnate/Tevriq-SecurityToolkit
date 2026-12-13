@@ -79,12 +79,59 @@ pub fn run() {
                 db: Arc::new(db),
                 inventory: Arc::new(inventory),
                 paths,
+                force_hide_personal: cfg!(debug_assertions)
+                    && std::env::var("TEVRIQ_SCREENSHOT").is_ok_and(|v| v == "1"),
                 _log_guard: log_guard,
             });
+
+            #[cfg(debug_assertions)]
+            open_dev_route(app);
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running Tevriq");
+}
+
+/// Debug builds only: opens the page named by `TEVRIQ_ROUTE` (for example
+/// `/processes`) shortly after launch. Used by `scripts/capture-screenshots.ps1`
+/// to produce README screenshots. Only known routes are accepted, and the
+/// function does not exist in release builds.
+#[cfg(debug_assertions)]
+fn open_dev_route(app: &tauri::App) {
+    const ROUTES: &[&str] = &[
+        "/",
+        "/scan",
+        "/processes",
+        "/network",
+        "/startup",
+        "/health",
+        "/quarantine",
+        "/history",
+        "/settings",
+    ];
+    let Ok(route) = std::env::var("TEVRIQ_ROUTE") else {
+        return;
+    };
+    if !ROUTES.contains(&route.as_str()) {
+        tracing::warn!(%route, "ignoring unknown TEVRIQ_ROUTE");
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        // Hold the page for the length of a capture so a stray click on the
+        // window while it is open cannot change what gets photographed.
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(1200));
+            let script = format!(
+                "if (window.location.hash !== '#{route}') window.location.hash = '#{route}'"
+            );
+            for _ in 0..40 {
+                if window.eval(&script).is_err() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+        });
+    }
 }
 
 #[cfg(test)]

@@ -15,16 +15,17 @@ export function Notice({ tone = "info", children, className }: NoticeProps) {
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-3 rounded-(--radius-card) border px-4 py-3 text-[13px]",
-        tone === "error"
-          ? "border-danger/30 bg-danger-muted text-fg"
-          : "border-border-strong bg-surface-raised text-fg-muted",
+        "flex items-start gap-3 rounded-(--radius-card) border px-5 py-3.5 text-[13px]",
+        tone === "error" ? "border-danger/30 bg-danger-muted text-fg" : "glass text-fg-muted",
         className,
       )}
     >
       <Icon
         aria-hidden
-        className={cn("mt-0.5 size-4 shrink-0", tone === "error" ? "text-danger" : "text-accent")}
+        className={cn(
+          "mt-0.5 size-4 shrink-0",
+          tone === "error" ? "text-danger-text" : "text-info-text",
+        )}
       />
       <div className="min-w-0">{children}</div>
     </div>

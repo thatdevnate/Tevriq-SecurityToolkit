@@ -21,7 +21,7 @@ export function PlannedFeaturePage({ item }: { item: NavItem }) {
           <ul className="space-y-2 text-left">
             {item.planned?.map((line) => (
               <li key={line} className="flex items-start gap-2.5 text-[13.5px] text-fg-muted">
-                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ok-text" />
                 {line}
               </li>
             ))}

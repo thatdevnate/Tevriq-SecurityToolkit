@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Tevriq">
   <title>Tevriq</title>
-  <rect width="1024" height="1024" rx="224" fill="#121418"/>
-  <rect x="24" y="24" width="976" height="976" rx="204" fill="none" stroke="#262A31" stroke-width="8"/>
-  <!-- Faceted aperture: an open hexagonal frame suggesting inspection rather than a shield -->
-  <path d="M512 196 L786 354 L786 670 L512 828 L238 670 L238 354 Z" fill="none" stroke="#4C9AE8" stroke-width="56" stroke-linejoin="round"/>
-  <!-- T mark -->
-  <path d="M372 410 H652" stroke="#E6E8EB" stroke-width="64" stroke-linecap="round"/>
-  <path d="M512 410 V648" stroke="#E6E8EB" stroke-width="64" stroke-linecap="round"/>
+  <rect width="1024" height="1024" rx="232" fill="#121411"/>
+  <!-- Open hexagonal aperture in lime, with a white T mark. -->
+  <path d="M512 176 L803 344 L803 680 L512 848 L221 680 L221 344 Z" fill="none" stroke="#7CE35A" stroke-width="76" stroke-linejoin="round"/>
+  <path d="M368 404 H656" stroke="#FFFFFF" stroke-width="70" stroke-linecap="round"/>
+  <path d="M512 404 V650" stroke="#FFFFFF" stroke-width="70" stroke-linecap="round"/>
 </svg>

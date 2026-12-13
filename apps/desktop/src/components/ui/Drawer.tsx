@@ -30,25 +30,25 @@ export function Drawer({ title, subtitle, onClose, children, footer }: DrawerPro
       ref={ref}
       tabIndex={-1}
       aria-label="Details"
-      className="fixed inset-y-0 right-0 z-30 flex w-[440px] max-w-full animate-fade-in flex-col border-l border-border-strong bg-surface shadow-2xl shadow-black/40 outline-none"
+      className="fixed inset-y-3 right-3 z-30 flex w-[460px] max-w-[calc(100%-1.5rem)] animate-fade-in flex-col rounded-(--radius-panel) border border-border bg-panel shadow-[0_24px_60px_-20px_rgb(20_22_19/0.25)] outline-none"
     >
-      <div className="flex items-start gap-3 border-b border-border px-5 py-4">
+      <div className="flex items-start gap-3 border-b border-border px-6 py-5">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15px] font-semibold">{title}</h2>
+          <h2 className="truncate text-[18px] font-semibold tracking-[-0.01em]">{title}</h2>
           {subtitle && <div className="mt-0.5 text-[12.5px] text-fg-muted">{subtitle}</div>}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close details"
-          className="grid size-7 place-items-center rounded-md text-fg-muted hover:bg-surface-hover hover:text-fg"
+          className="grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-hover hover:text-fg"
         >
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">{children}</div>
+      <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">{children}</div>
       {footer && (
-        <div className="flex flex-wrap gap-2 border-t border-border px-5 py-3">{footer}</div>
+        <div className="flex flex-wrap gap-2 border-t border-border px-6 py-4">{footer}</div>
       )}
     </aside>
   );
@@ -57,9 +57,7 @@ export function Drawer({ title, subtitle, onClose, children, footer }: DrawerPro
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 text-[11.5px] font-medium tracking-wide text-fg-subtle uppercase">
-        {title}
-      </h3>
+      <h3 className="eyebrow mb-2.5">{title}</h3>
       {children}
     </section>
   );
@@ -82,7 +80,7 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
 
 export function CodeBlock({ children }: { children: string }) {
   return (
-    <pre className="max-h-40 overflow-auto rounded-lg border border-border bg-bg px-3 py-2 font-mono text-[12px] leading-relaxed break-all whitespace-pre-wrap text-fg-muted">
+    <pre className="max-h-40 overflow-auto rounded-(--radius-control) border border-border bg-surface-raised px-3.5 py-2.5 font-mono text-[12px] leading-relaxed break-all whitespace-pre-wrap text-fg-muted">
       {children}
     </pre>
   );

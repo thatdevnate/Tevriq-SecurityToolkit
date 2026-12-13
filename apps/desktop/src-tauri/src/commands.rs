@@ -54,7 +54,15 @@ pub async fn get_app_info(state: State<'_, AppState>) -> IpcResult<AppInfo> {
 #[specta::specta]
 pub async fn get_settings(state: State<'_, AppState>) -> IpcResult<Settings> {
     let db = state.db.clone();
-    blocking(move || Ok(db.load_settings()?)).await
+    let force_hide = state.force_hide_personal;
+    blocking(move || {
+        let mut settings = db.load_settings()?;
+        if force_hide {
+            settings.privacy.hide_personal_details = true;
+        }
+        Ok(settings)
+    })
+    .await
 }
 
 #[tauri::command]

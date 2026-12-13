@@ -30,6 +30,9 @@ pub struct AppearanceSettings {
 pub struct PrivacySettings {
     /// Master switch for any outbound integration (`VirusTotal`, AI).
     pub allow_external_services: bool,
+    /// Replace the Windows user name, computer name, and profile folder in
+    /// everything Tevriq displays. Useful for screenshots and screen sharing.
+    pub hide_personal_details: bool,
 }
 
 #[cfg(test)]
@@ -39,6 +42,11 @@ mod tests {
     #[test]
     fn external_services_are_off_by_default() {
         assert!(!Settings::default().privacy.allow_external_services);
+    }
+
+    #[test]
+    fn personal_details_are_shown_by_default() {
+        assert!(!Settings::default().privacy.hide_personal_details);
     }
 
     #[test]

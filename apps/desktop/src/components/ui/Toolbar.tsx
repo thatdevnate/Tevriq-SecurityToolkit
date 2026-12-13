@@ -13,14 +13,14 @@ export function SearchBox({ value, onChange, placeholder }: SearchBoxProps) {
       <span className="sr-only">{placeholder}</span>
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-fg-subtle"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
       />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-8 w-full rounded-(--radius-control) border border-border-strong bg-bg pr-3 pl-8 text-[13px] text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="h-9 w-full rounded-full border border-border bg-surface-raised pr-4 pl-10 text-[13.5px] text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
     </label>
   );
@@ -33,6 +33,7 @@ interface SegmentedProps<T extends string> {
   label: string;
 }
 
+/** Tabs on a soft track; the active tab is a raised white pill. */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -43,12 +44,12 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-(--radius-control) border border-border-strong bg-bg p-0.5"
+      className="inline-flex flex-wrap gap-0.5 rounded-full bg-track p-1"
     >
       {options.map((option) => {
         const active = option.value === value;
         return (
-          // biome-ignore lint/a11y/useSemanticElements: styled segmented control
+          // biome-ignore lint/a11y/useSemanticElements: styled tab-like radio group
           <button
             key={option.value}
             type="button"
@@ -56,13 +57,18 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] whitespace-nowrap transition-colors duration-150",
-              active ? "bg-surface-hover text-fg" : "text-fg-muted hover:text-fg",
+              "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] whitespace-nowrap transition-[background-color,color,box-shadow] duration-150",
+              active ? "bg-surface text-fg shadow-(--shadow-pop)" : "text-fg-muted hover:text-fg",
             )}
           >
             {option.label}
             {option.count !== undefined && (
-              <span className={cn("tabular-nums", active ? "text-fg-muted" : "text-fg-subtle")}>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-[11.5px] tabular-nums",
+                  active ? "bg-accent text-accent-fg" : "text-fg-subtle",
+                )}
+              >
                 {option.count}
               </span>
             )}
@@ -88,16 +94,16 @@ export function RefreshButton({ onClick, fetching, updatedAt }: RefreshButtonPro
       })
     : null;
   return (
-    <div className="flex items-center gap-2.5">
-      {time && <span className="text-[12px] text-fg-subtle tabular-nums">Updated {time}</span>}
+    <div className="flex items-center gap-3">
+      {time && <span className="text-[12.5px] text-fg-subtle tabular-nums">Updated {time}</span>}
       <button
         type="button"
         onClick={onClick}
         disabled={fetching}
         aria-label="Refresh"
-        className="grid size-8 place-items-center rounded-(--radius-control) border border-border-strong bg-surface-raised text-fg-muted hover:bg-surface-hover hover:text-fg disabled:opacity-60"
+        className="glass grid size-10 place-items-center rounded-full text-fg-muted hover:bg-surface-hover hover:text-fg disabled:opacity-60"
       >
-        <RefreshCw aria-hidden className={cn("size-3.5", fetching && "animate-spin")} />
+        <RefreshCw aria-hidden className={cn("size-4", fetching && "animate-spin")} />
       </button>
     </div>
   );

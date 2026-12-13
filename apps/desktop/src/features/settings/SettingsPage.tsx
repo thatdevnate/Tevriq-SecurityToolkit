@@ -3,6 +3,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SwitchRow } from "@/components/ui/Switch";
+import { useRedactor } from "@/features/system/hooks";
 import type { Settings } from "@/lib/bindings";
 import { useAppInfo, useSettings, useUpdateSettings } from "./hooks";
 
@@ -10,6 +11,7 @@ export function SettingsPage() {
   const settings = useSettings();
   const update = useUpdateSettings();
   const info = useAppInfo();
+  const redact = useRedactor() ?? ((v: string) => v);
 
   const patch = (fn: (draft: Settings) => void) => {
     if (!settings.data) return;
@@ -30,7 +32,7 @@ export function SettingsPage() {
           role="alert"
           className="mb-4 flex items-start gap-3 rounded-(--radius-card) border border-danger/30 bg-danger-muted px-4 py-3 text-[13px] text-fg"
         >
-          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger-text" />
           <span>{(settings.error ?? update.error)?.message}</span>
         </div>
       )}
@@ -73,18 +75,30 @@ export function SettingsPage() {
             title="Privacy"
             description="Tevriq works fully offline. Nothing leaves this PC unless you allow it."
           />
-          <CardBody className="py-1">
+          <CardBody className="divide-y divide-border py-1">
             {settings.data ? (
-              <SwitchRow
-                label="Allow optional online services"
-                description="Required before VirusTotal lookups or AI explanations can be used. Each lookup still asks for your confirmation."
-                checked={settings.data.privacy.allowExternalServices}
-                onCheckedChange={(v) =>
-                  patch((s) => {
-                    s.privacy.allowExternalServices = v;
-                  })
-                }
-              />
+              <>
+                <SwitchRow
+                  label="Allow optional online services"
+                  description="Required before VirusTotal lookups or AI explanations can be used. Each lookup still asks for your confirmation."
+                  checked={settings.data.privacy.allowExternalServices}
+                  onCheckedChange={(v) =>
+                    patch((s) => {
+                      s.privacy.allowExternalServices = v;
+                    })
+                  }
+                />
+                <SwitchRow
+                  label="Hide personal details"
+                  description="Replaces your Windows user name, PC name, and profile folder in everything Tevriq shows. Useful for screenshots and screen sharing."
+                  checked={settings.data.privacy.hidePersonalDetails}
+                  onCheckedChange={(v) =>
+                    patch((s) => {
+                      s.privacy.hidePersonalDetails = v;
+                    })
+                  }
+                />
+              </>
             ) : (
               <SettingsSkeleton />
             )}
@@ -96,8 +110,8 @@ export function SettingsPage() {
           <CardBody>
             <dl className="grid grid-cols-[160px_1fr] gap-x-6 gap-y-2.5 text-[13px]">
               <Row label="Version" value={info.data?.version} />
-              <Row label="Data folder" value={info.data?.dataDir} mono />
-              <Row label="Log folder" value={info.data?.logDir} mono />
+              <Row label="Data folder" value={info.data && redact(info.data.dataDir)} mono />
+              <Row label="Log folder" value={info.data && redact(info.data.logDir)} mono />
               <Row label="Database schema" value={info.data && `v${info.data.schemaVersion}`} />
             </dl>
             <p className="mt-5 text-[12.5px] leading-relaxed text-fg-subtle">

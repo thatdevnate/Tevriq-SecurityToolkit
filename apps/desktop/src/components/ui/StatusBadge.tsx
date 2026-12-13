@@ -23,18 +23,22 @@ interface VerdictStyle {
  * wording, icon, and color (ADR 0006).
  */
 export const verdictStyles: Record<Verdict, VerdictStyle> = {
-  clean: { label: "Trusted", icon: CircleCheck, className: "bg-ok-muted text-ok" },
-  unknown: { label: "Unknown", icon: CircleHelp, className: "bg-info-muted text-info" },
+  clean: { label: "Trusted", icon: CircleCheck, className: "bg-ok-muted text-ok-text" },
+  unknown: { label: "Unknown", icon: CircleHelp, className: "bg-info-muted text-info-text" },
   suspicious: {
     label: "Suspicious",
     icon: TriangleAlert,
-    className: "bg-warn-muted text-warn",
+    className: "bg-warn-muted text-warn-text",
   },
-  pua: { label: "Potentially unwanted", icon: CircleAlert, className: "bg-warn-muted text-warn" },
+  pua: {
+    label: "Potentially unwanted",
+    icon: CircleAlert,
+    className: "bg-warn-muted text-warn-text",
+  },
   malicious: {
     label: "Confirmed threat",
     icon: OctagonAlert,
-    className: "bg-danger-muted text-danger",
+    className: "bg-danger-muted text-danger-text",
   },
 };
 

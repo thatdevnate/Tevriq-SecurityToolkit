@@ -163,7 +163,12 @@ export type PrivacySettings = {
 /**
  * Master switch for any outbound integration (`VirusTotal`, AI).
  */
-allowExternalServices: boolean }
+allowExternalServices: boolean; 
+/**
+ * Replace the Windows user name, computer name, and profile folder in
+ * everything Tevriq displays. Useful for screenshots and screen sharing.
+ */
+hidePersonalDetails: boolean }
 /**
  * A running process.
  */

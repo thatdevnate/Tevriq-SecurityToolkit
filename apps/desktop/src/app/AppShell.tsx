@@ -14,11 +14,11 @@ export function AppShell() {
   }, [settings?.appearance.reduceMotion]);
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full gap-4 p-3">
       <Sidebar />
       <main className="min-w-0 flex-1 overflow-y-auto">
         {/* Keyed on path so each page fades in on navigation. */}
-        <div key={pathname} className="mx-auto max-w-6xl animate-fade-in px-8 pt-8 pb-12">
+        <div key={pathname} className="mx-auto max-w-6xl animate-fade-in px-5 pt-4 pb-10">
           <Outlet />
         </div>
       </main>
