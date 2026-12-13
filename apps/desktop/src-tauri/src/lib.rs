@@ -21,6 +21,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::get_app_info,
         commands::get_settings,
         commands::update_settings,
+        commands::get_system_context,
+        commands::list_processes,
+        commands::list_connections,
+        commands::list_startup_items,
+        commands::reveal_in_explorer,
     ])
 }
 
@@ -66,8 +71,13 @@ pub fn run() {
                 tracing::error!(error = %e, "failed to open database");
             })?;
 
+            let inventory = tevriq_system::Inventory::new().inspect_err(|e| {
+                tracing::error!(error = %e, "failed to initialize system inventory");
+            })?;
+
             app.manage(AppState {
                 db: Arc::new(db),
+                inventory: Arc::new(inventory),
                 paths,
                 _log_guard: log_guard,
             });

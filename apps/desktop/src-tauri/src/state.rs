@@ -6,6 +6,7 @@ use std::sync::Arc;
 use tauri::Manager;
 use tevriq_core::APP_NAME;
 use tevriq_storage::Database;
+use tevriq_system::Inventory;
 use tracing_appender::non_blocking::WorkerGuard;
 
 /// Filesystem locations used by Tevriq. Everything lives under
@@ -34,6 +35,7 @@ impl AppPaths {
 #[derive(Debug)]
 pub struct AppState {
     pub db: Arc<Database>,
+    pub inventory: Arc<Inventory>,
     pub paths: AppPaths,
     /// Keeps the background log writer alive for the app's lifetime.
     pub _log_guard: WorkerGuard,

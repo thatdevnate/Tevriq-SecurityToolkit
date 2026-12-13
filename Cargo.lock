@@ -3590,6 +3590,7 @@ dependencies = [
  "tauri-specta",
  "tevriq-core",
  "tevriq-storage",
+ "tevriq-system",
  "thiserror 2.0.21",
  "tracing",
  "tracing-appender",

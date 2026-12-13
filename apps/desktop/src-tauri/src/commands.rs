@@ -8,6 +8,7 @@ use serde::Serialize;
 use specta::Type;
 use tauri::State;
 use tevriq_core::Settings;
+use tevriq_core::system::{ConnectionInfo, ProcessInfo, StartupItem, SystemContext};
 
 use crate::error::{IpcError, IpcResult};
 use crate::state::AppState;
@@ -69,4 +70,68 @@ pub async fn update_settings(
         Ok(settings)
     })
     .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_system_context() -> IpcResult<SystemContext> {
+    blocking(|| Ok(tevriq_system::privilege::system_context())).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_processes(state: State<'_, AppState>) -> IpcResult<Vec<ProcessInfo>> {
+    let inventory = state.inventory.clone();
+    blocking(move || Ok(inventory.processes()?)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_connections(state: State<'_, AppState>) -> IpcResult<Vec<ConnectionInfo>> {
+    let inventory = state.inventory.clone();
+    blocking(move || Ok(inventory.connections()?)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_startup_items(state: State<'_, AppState>) -> IpcResult<Vec<StartupItem>> {
+    let inventory = state.inventory.clone();
+    blocking(move || Ok(inventory.startup_items())).await
+}
+
+/// Opens File Explorer with `path` selected. Read-only: it only shows the
+/// file. The path is validated so the front end cannot pass arbitrary
+/// arguments to Explorer.
+#[tauri::command]
+#[specta::specta]
+pub async fn reveal_in_explorer(path: String) -> IpcResult<()> {
+    blocking(move || {
+        let p = std::path::Path::new(&path);
+        if !p.is_absolute() || path.contains('"') || !p.exists() {
+            return Err(IpcError::invalid_input("That file no longer exists."));
+        }
+        reveal(&path)
+    })
+    .await
+}
+
+#[cfg(windows)]
+fn reveal(path: &str) -> IpcResult<()> {
+    use std::os::windows::process::CommandExt;
+    let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
+    // Explorer expects `/select,"<path>"`; the path is validated above to
+    // contain no quotes, so it cannot break out of the argument.
+    std::process::Command::new(format!(r"{windir}\explorer.exe"))
+        .raw_arg(format!("/select,\"{path}\""))
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| {
+            tracing::warn!(error = %e, "failed to open Explorer");
+            IpcError::internal("Could not open File Explorer.")
+        })
+}
+
+#[cfg(not(windows))]
+fn reveal(_path: &str) -> IpcResult<()> {
+    Err(IpcError::internal("Only supported on Windows."))
 }

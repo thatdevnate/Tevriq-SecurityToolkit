@@ -29,6 +29,51 @@ async updateSettings(settings: Settings) : Promise<Result<Settings, IpcError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async getSystemContext() : Promise<Result<SystemContext, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_system_context") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listProcesses() : Promise<Result<ProcessInfo[], IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_processes") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listConnections() : Promise<Result<ConnectionInfo[], IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_connections") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listStartupItems() : Promise<Result<StartupItem[], IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_startup_items") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens File Explorer with `path` selected. Read-only: it only shows the
+ * file. The path is validated so the front end cannot pass arbitrary
+ * arguments to Explorer.
+ */
+async revealInExplorer(path: string) : Promise<Result<null, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reveal_in_explorer", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -43,6 +88,22 @@ async updateSettings(settings: Settings) : Promise<Result<Settings, IpcError>> {
 /** user-defined types **/
 
 /**
+ * Classification of a remote address.
+ */
+export type AddressScope = "loopback" | 
+/**
+ * RFC 1918 / unique-local / link-local: your own network.
+ */
+"private" | 
+/**
+ * Routable on the internet.
+ */
+"public" | 
+/**
+ * 0.0.0.0 / :: (any interface).
+ */
+"unspecified"
+/**
  * Basic information about the running application.
  */
 export type AppInfo = { name: string; version: string; dataDir: string; logDir: string; schemaVersion: number }
@@ -55,8 +116,45 @@ reduceMotion: boolean;
  * Use a denser layout for data tables.
  */
 compactTables: boolean }
-export type ErrorCode = "storage" | "internal"
+/**
+ * Tevriq's judgment of an item plus the reasons behind it.
+ */
+export type Assessment = { verdict: Verdict; confidence: Confidence; reasons: Evidence[] }
+/**
+ * How certain the detection source is about its own verdict.
+ */
+export type Confidence = "low" | "medium" | "high"
+/**
+ * An open socket and the process that owns it.
+ */
+export type ConnectionInfo = { protocol: Protocol; ipVersion: number; localAddress: string; localPort: number; remoteAddress: string | null; remotePort: number | null; remoteScope: AddressScope | null; state: TcpState | null; pid: number; processName: string | null; processPath: string | null; 
+/**
+ * Verdict of the owning process, if known.
+ */
+processVerdict: Verdict | null }
+export type ErrorCode = "storage" | "system" | "invalid_input" | "internal"
+/**
+ * A single human-readable fact supporting a verdict.
+ */
+export type Evidence = { label: string; detail: string }
 export type IpcError = { code: ErrorCode; message: string }
+/**
+ * Broad category of where an executable lives on disk.
+ */
+export type LocationKind = 
+/**
+ * Under the Windows directory.
+ */
+"system" | 
+/**
+ * Under Program Files (admin-writable only).
+ */
+"program_files" | 
+/**
+ * A location any standard user can write to: Temp, `AppData`, Downloads,
+ * Desktop, Public, etc. Malware favors these.
+ */
+"user_writable" | "other" | "unknown"
 /**
  * Privacy controls. Everything that could send data off the machine is
  * disabled by default (see ADR 0009).
@@ -67,9 +165,104 @@ export type PrivacySettings = {
  */
 allowExternalServices: boolean }
 /**
+ * A running process.
+ */
+export type ProcessInfo = { pid: number; parentPid: number | null; name: string; path: string | null; commandLine: string | null; user: string | null; cpuPercent: number; 
+/**
+ * Resident memory in KiB (kept within 32 bits for the IPC layer).
+ */
+memoryKib: number; startedAt: string | null; location: LocationKind; signature: SignatureInfo; assessment: Assessment }
+export type Protocol = "tcp" | "udp"
+/**
  * All persisted user preferences.
  */
 export type Settings = { appearance: AppearanceSettings; privacy: PrivacySettings }
+/**
+ * Result of verifying an executable's digital signature.
+ */
+export type SignatureInfo = { status: SignatureStatus; 
+/**
+ * Subject name of the signing certificate, e.g. "Microsoft Windows".
+ */
+signer: string | null; kind: SignatureKind | null }
+export type SignatureKind = 
+/**
+ * Signature embedded in the file itself.
+ */
+"embedded" | 
+/**
+ * File hash listed in a signed Windows security catalog.
+ */
+"catalog"
+export type SignatureStatus = 
+/**
+ * Signed, and the certificate chains to a trusted root.
+ */
+"valid" | 
+/**
+ * A signature is present but invalid: untrusted root, revoked, expired
+ * without timestamp, or the file was modified after signing.
+ */
+"invalid" | 
+/**
+ * No signature found (embedded or catalog).
+ */
+"unsigned" | 
+/**
+ * The file could not be inspected (missing path, access denied).
+ */
+"unavailable"
+/**
+ * A program configured to run automatically.
+ */
+export type StartupItem = { 
+/**
+ * Stable identifier derived from the source.
+ */
+id: string; name: string; command: string; executable: string | null; fileExists: boolean; source: StartupSource; scope: StartupScope; 
+/**
+ * `None` when Windows does not track an enabled/disabled state.
+ */
+enabled: boolean | null; location: LocationKind; signature: SignatureInfo; assessment: Assessment }
+export type StartupScope = "current_user" | "all_users"
+/**
+ * Where an auto-start entry is registered.
+ */
+export type StartupSource = { type: "registry"; key: string; value: string } | { type: "startup_folder"; path: string } | { type: "service"; name: string } | { type: "scheduled_task"; path: string }
+/**
+ * Facts about the current session that affect what Tevriq can see.
+ */
+export type SystemContext = { isElevated: boolean; computerName: string | null; userName: string | null }
+/**
+ * TCP connection state (UDP sockets have none).
+ */
+export type TcpState = "closed" | "listen" | "syn_sent" | "syn_received" | "established" | "fin_wait_1" | "fin_wait_2" | "close_wait" | "closing" | "last_ack" | "time_wait" | "delete_tcb" | "unknown"
+/**
+ * How confident Tevriq is that something is harmful.
+ * 
+ * Ordered from least to most concerning so verdicts can be compared.
+ */
+export type Verdict = 
+/**
+ * Positively verified as trustworthy (e.g. a valid, trusted signature).
+ */
+"clean" | 
+/**
+ * No information either way.
+ */
+"unknown" | 
+/**
+ * Matches a heuristic or generic rule; requires human judgment.
+ */
+"suspicious" | 
+/**
+ * Potentially unwanted application (adware, bundleware, etc.).
+ */
+"pua" | 
+/**
+ * Confirmed malicious by an authoritative source.
+ */
+"malicious"
 
 /** tauri-specta globals **/
 

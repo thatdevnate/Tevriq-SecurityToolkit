@@ -19,6 +19,7 @@ tauri-build = { version = "2.5", features = [] }
 [dependencies]
 tevriq-core.workspace = true
 tevriq-storage.workspace = true
+tevriq-system.workspace = true
 tauri = { version = "2.13", features = [] }
 tauri-specta = { version = "=2.0.0-rc.21", features = ["derive", "typescript"] }
 specta-typescript = "=0.0.9"
