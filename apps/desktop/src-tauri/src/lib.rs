@@ -117,9 +117,19 @@ fn open_dev_route(app: &tauri::App) {
         return;
     }
     if let Some(window) = app.get_webview_window("main") {
+        // Hold the page for the length of a capture so a stray click on the
+        // window while it is open cannot change what gets photographed.
         std::thread::spawn(move || {
             std::thread::sleep(std::time::Duration::from_millis(1200));
-            let _ = window.eval(format!("window.location.hash = '#{route}'"));
+            let script = format!(
+                "if (window.location.hash !== '#{route}') window.location.hash = '#{route}'"
+            );
+            for _ in 0..40 {
+                if window.eval(&script).is_err() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
         });
     }
 }
