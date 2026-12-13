@@ -40,6 +40,10 @@ pub struct AppState {
     pub db: Arc<Database>,
     pub inventory: Arc<Inventory>,
     pub paths: AppPaths,
+    /// Debug builds only: forces "hide personal details" on without saving
+    /// it, so `scripts/capture-screenshots.ps1` never captures personal data.
+    /// Always false in release builds.
+    pub force_hide_personal: bool,
     /// Keeps the background log writer alive for the app's lifetime.
     pub _log_guard: WorkerGuard,
 }
