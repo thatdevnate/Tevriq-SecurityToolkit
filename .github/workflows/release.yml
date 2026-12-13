@@ -60,9 +60,15 @@ jobs:
           releaseBody: |
             See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what changed.
 
-            **Install:** download `Tevriq_*_x64-setup.exe` below and run it. No administrator rights are needed.
+            **Install:** download `Tevriq_*_x64-setup.exe` and `SHA256SUMS.txt` below, then verify the installer before running it:
 
-            This early build is not code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Choose **More info → Run anyway**. Code signing is planned before 1.0.
+            ```powershell
+            Get-FileHash .\Tevriq_*_x64-setup.exe -Algorithm SHA256
+            ```
+
+            The hash must match `SHA256SUMS.txt`. No administrator rights are needed to install.
+
+            This preview build is not code-signed yet, so Windows SmartScreen will report an unknown publisher. Only proceed if the checksum matches, or build from source. Code signing is planned before 1.0.
 
       - name: Publish SHA-256 checksums
         shell: pwsh
