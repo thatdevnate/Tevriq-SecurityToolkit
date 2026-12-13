@@ -26,5 +26,5 @@ body:
     id: logs
     attributes:
       label: Relevant log lines
-      description: Logs are in %LOCALAPPDATA%\Tevriq\logs. Remove anything personal before pasting.
+      description: Logs are in %LOCALAPPDATA%\io.github.thatdevnate.tevriq\logs. Remove anything personal before pasting.
       render: text

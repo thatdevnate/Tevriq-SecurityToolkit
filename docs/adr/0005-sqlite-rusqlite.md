@@ -27,5 +27,5 @@ repository types in `tevriq-storage`; blocking calls run via
 - Simple, predictable, synchronous code for a local single-user database.
 - No compile-time query checking; mitigated by repository-level tests.
 - Databases created by a newer Tevriq are refused rather than corrupted.
-- Database lives in `%LOCALAPPDATA%\Tevriq\tevriq.db` and never leaves the
+- Database lives in `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\tevriq.db` and never leaves the
   machine.

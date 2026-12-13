@@ -1,4 +1,4 @@
-//! Structured logging to rotating files under `%LOCALAPPDATA%\Tevriq\logs`.
+//! Structured logging to rotating files under `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\logs`.
 //!
 //! Log level defaults to `info` and can be overridden with the `TEVRIQ_LOG`
 //! environment variable (e.g. `TEVRIQ_LOG=debug`). Logs must never contain

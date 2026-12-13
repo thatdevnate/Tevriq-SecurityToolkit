@@ -26,7 +26,7 @@ Last reviewed: 2026-12-12 (M0)
  Untrusted network peers ─┤        ┌───────────── Tevriq process (standard user) ─────────────┐
                           └──────► │ Rust core ◄── IPC (validated) ── WebView (React UI)      │
                                    │    │                                                     │
- Windows APIs / WMI ◄──────────────┤    ├──► SQLite (%LOCALAPPDATA%\Tevriq)                   │
+ Windows APIs / WMI ◄──────────────┤    ├──► SQLite (%LOCALAPPDATA%\io.github.thatdevnate.tevriq)                   │
                                    │    ├──► Credential Manager (API keys)                    │
                                    │    └──► HTTPS (VirusTotal / AI) — consent-gated only     │
                                    └──────────────────────┬───────────────────────────────────┘

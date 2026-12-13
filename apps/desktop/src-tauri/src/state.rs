@@ -4,13 +4,16 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tauri::Manager;
-use tevriq_core::APP_NAME;
 use tevriq_storage::Database;
 use tevriq_system::Inventory;
 use tracing_appender::non_blocking::WorkerGuard;
 
 /// Filesystem locations used by Tevriq. Everything lives under
-/// `%LOCALAPPDATA%\Tevriq` and stays on this machine.
+/// `%LOCALAPPDATA%\io.github.thatdevnate.tevriq` and stays on this machine.
+///
+/// Not `%LOCALAPPDATA%\Tevriq`: the per-user installer puts the program files
+/// there. The bundle-identifier folder keeps data separate from the program
+/// and is what the uninstaller's "delete application data" option removes.
 #[derive(Debug, Clone)]
 pub struct AppPaths {
     pub data_dir: PathBuf,
@@ -20,7 +23,7 @@ pub struct AppPaths {
 
 impl AppPaths {
     pub fn resolve(app: &tauri::AppHandle) -> Result<Self, Box<dyn std::error::Error>> {
-        let data_dir = app.path().local_data_dir()?.join(APP_NAME);
+        let data_dir = app.path().app_local_data_dir()?;
         let log_dir = data_dir.join("logs");
         std::fs::create_dir_all(&log_dir)?;
         Ok(Self {

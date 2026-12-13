@@ -159,10 +159,11 @@ relevant `ms-settings:` page. There are no hidden factors.
 
 | What | Where |
 |---|---|
-| Database | `%LOCALAPPDATA%\Tevriq\tevriq.db` (SQLite, WAL mode) |
-| Logs | `%LOCALAPPDATA%\Tevriq\logs\` (daily rotation, 14-day retention) |
-| Quarantine vault | `%LOCALAPPDATA%\Tevriq\quarantine\` |
-| Rules & hash sets | `%LOCALAPPDATA%\Tevriq\intel\` (bundled defaults shipped with installer) |
+| Database | `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\tevriq.db` (SQLite, WAL mode) |
+| Logs | `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\logs\` (daily rotation, 14-day retention) |
+| Quarantine vault | `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\quarantine\` |
+| Rules & hash sets | `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\intel\` (bundled defaults shipped with installer) |
+| Program files | `%LOCALAPPDATA%\Tevriq` (per-user installer; kept separate from data) |
 | API keys | Windows Credential Manager (`keyring` crate) — never in SQLite or config files |
 
 Schema changes are applied by versioned, transactional SQL migrations keyed on

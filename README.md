@@ -43,7 +43,7 @@ lists SHA-256 checksums you can verify with `Get-FileHash`.
 
 ## Privacy
 
-- All results, history, and settings stay in `%LOCALAPPDATA%\Tevriq` on your PC.
+- All results, history, and settings stay in `%LOCALAPPDATA%\io.github.thatdevnate.tevriq` on your PC.
 - No telemetry.
 - Online services are off by default, and each lookup asks for your permission.
 
