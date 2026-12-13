@@ -176,7 +176,11 @@ export type ProcessInfo = { pid: number; parentPid: number | null; name: string;
 /**
  * Resident memory in KiB (kept within 32 bits for the IPC layer).
  */
-memoryKib: number; startedAt: string | null; location: LocationKind; signature: SignatureInfo; assessment: Assessment }
+memoryKib: number; 
+/**
+ * RFC 3339 timestamp.
+ */
+startedAt: string | null; location: LocationKind; signature: SignatureInfo; assessment: Assessment }
 export type Protocol = "tcp" | "udp"
 /**
  * All persisted user preferences.

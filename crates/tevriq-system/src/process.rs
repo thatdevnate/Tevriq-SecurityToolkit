@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rayon::prelude::*;
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind, Users};
 use tevriq_core::assess::{KnownLocations, assess_executable};
@@ -25,7 +25,7 @@ pub struct RawProcess {
     pub user: Option<String>,
     pub cpu_percent: f32,
     pub memory_kib: u32,
-    pub started_at: Option<DateTime<Utc>>,
+    pub started_at: Option<Timestamp>,
     /// True when `exe` came from the service configuration because the
     /// process itself could not be opened without elevation.
     pub path_from_service: bool,
@@ -79,7 +79,7 @@ impl ProcessMonitor {
                 let started_at = i64::try_from(p.start_time())
                     .ok()
                     .filter(|s| *s > 0)
-                    .and_then(|s| DateTime::from_timestamp(s, 0));
+                    .and_then(|s| Timestamp::from_second(s).ok());
                 RawProcess {
                     pid: p.pid().as_u32(),
                     parent_pid: p.parent().map(sysinfo::Pid::as_u32),
