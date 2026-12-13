@@ -2,54 +2,99 @@
 
 /*
  * Tevriq design tokens.
- * Neutral, near-black surfaces; one accent for interaction; severity colors
- * reserved strictly for meaning. Never rely on color alone — pair with an
- * icon and a label.
+ *
+ * Deep indigo canvas with a soft aurora, frosted-glass panels, and a single
+ * brand gradient (coral -> pink -> violet). The gradient is reserved for brand
+ * and interaction: active filters, primary actions, the trust gauge, the
+ * logo. Severity colors (ok / warn / danger) are separate and always paired
+ * with an icon and a label, so a highlighted control can never be mistaken
+ * for a threat.
  */
 @theme {
   --font-sans: "Inter Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
 
-  --color-bg: #0e0f11;
-  --color-surface: #15171b;
-  --color-surface-raised: #1b1e23;
-  --color-surface-hover: #20232a;
-  --color-border: #24272d;
-  --color-border-strong: #30343b;
+  --color-bg: #0e0a1c;
+  --color-panel: #171128;
+  --color-surface: #ffffff0b;
+  --color-surface-raised: #ffffff12;
+  --color-surface-hover: #ffffff17;
+  --color-border: #ffffff14;
+  --color-border-strong: #ffffff26;
 
-  --color-fg: #e6e8eb;
-  --color-fg-muted: #9ba1aa;
-  --color-fg-subtle: #6b717b;
+  --color-fg: #f5f2fb;
+  --color-fg-muted: #b9b1cc;
+  --color-fg-subtle: #847c9b;
 
-  --color-accent: #4c9ae8;
-  --color-accent-hover: #64a9ee;
-  --color-accent-muted: #4c9ae81f;
+  --color-brand-from: #ffa06b;
+  --color-brand-via: #ff5fa2;
+  --color-brand-to: #c054f0;
+  --color-accent: #ff6fae;
+  --color-accent-hover: #ff8dbf;
+  --color-accent-muted: #ff6fae24;
 
-  --color-ok: #3fb68b;
-  --color-ok-muted: #3fb68b1a;
-  --color-warn: #e0a84a;
-  --color-warn-muted: #e0a84a1a;
-  --color-danger: #e5655b;
-  --color-danger-muted: #e5655b1a;
-  --color-info: #8a93a0;
-  --color-info-muted: #8a93a01a;
+  --color-ok: #3dd6a3;
+  --color-ok-muted: #3dd6a31f;
+  --color-warn: #f7b955;
+  --color-warn-muted: #f7b9551f;
+  --color-danger: #ff4d5e;
+  --color-danger-muted: #ff4d5e24;
+  --color-info: #a9a2c2;
+  --color-info-muted: #a9a2c21f;
 
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --radius-panel: 22px;
+  --radius-card: 18px;
+  --radius-control: 12px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-fade-in: fade-in 180ms var(--ease-out) both;
+  --animate-fade-in: fade-in 220ms var(--ease-out) both;
 
   @keyframes fade-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
+}
+
+/* Reveals the trust gauge arc from zero. */
+@keyframes gauge-in {
+  from {
+    stroke-dashoffset: var(--gauge-from);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Frosted-glass panel. */
+@utility glass {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(28px) saturate(140%);
+}
+
+/* The brand gradient as a fill. */
+@utility bg-brand {
+  background-image: linear-gradient(
+    120deg,
+    var(--color-brand-from) 0%,
+    var(--color-brand-via) 55%,
+    var(--color-brand-to) 100%
+  );
+}
+
+/* Small uppercase section label ("OVERALL", "META DATA"). */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
 }
 
 @layer base {
@@ -72,9 +117,13 @@
   body {
     overflow: hidden;
     user-select: none;
+    /* Aurora: three soft color fields behind the glass panels. */
+    background:
+      radial-gradient(55% 50% at 92% -8%, rgb(168 85 247 / 0.32), transparent 70%),
+      radial-gradient(45% 45% at -6% 108%, rgb(236 72 153 / 0.26), transparent 70%),
+      radial-gradient(40% 35% at 55% 115%, rgb(99 102 241 / 0.2), transparent 70%), var(--color-bg);
   }
 
-  /* Allow selecting data the user may want to copy (paths, hashes, IPs). */
   .selectable,
   code,
   pre {

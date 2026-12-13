@@ -124,7 +124,7 @@ export function ProcessesPage() {
       <PrivilegeNotice hidden={counts.unverified} noun="processes" />
 
       <Card>
-        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
           <Segmented
             label="Filter processes"
             value={filter}

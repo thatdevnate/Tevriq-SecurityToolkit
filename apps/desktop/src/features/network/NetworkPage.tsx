@@ -191,7 +191,7 @@ export function NetworkPage() {
       )}
 
       <Card>
-        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
           <Segmented
             label="Filter connections"
             value={filter}

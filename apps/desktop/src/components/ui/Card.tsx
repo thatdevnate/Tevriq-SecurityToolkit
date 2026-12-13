@@ -2,12 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("rounded-(--radius-card) border border-border bg-surface", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("glass rounded-(--radius-card)", className)} {...props} />;
 }
 
 interface CardHeaderProps {
@@ -16,12 +11,13 @@ interface CardHeaderProps {
   action?: ReactNode;
 }
 
+/** Card header with an uppercase eyebrow title, as in "OVERALL". */
 export function CardHeader({ title, description, action }: CardHeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+    <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-fg">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-fg-muted">{description}</p>}
+        <h2 className="eyebrow">{title}</h2>
+        {description && <p className="mt-1.5 text-[13px] text-fg-muted">{description}</p>}
       </div>
       {action}
     </div>
@@ -29,5 +25,5 @@ export function CardHeader({ title, description, action }: CardHeaderProps) {
 }
 
 export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("px-5 py-4", className)} {...props} />;
+  return <div className={cn("px-6 pb-5", className)} {...props} />;
 }

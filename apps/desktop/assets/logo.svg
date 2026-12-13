@@ -1,10 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Tevriq">
   <title>Tevriq</title>
-  <rect width="1024" height="1024" rx="224" fill="#121418"/>
-  <rect x="24" y="24" width="976" height="976" rx="204" fill="none" stroke="#262A31" stroke-width="8"/>
-  <!-- Faceted aperture: an open hexagonal frame suggesting inspection rather than a shield -->
-  <path d="M512 196 L786 354 L786 670 L512 828 L238 670 L238 354 Z" fill="none" stroke="#4C9AE8" stroke-width="56" stroke-linejoin="round"/>
-  <!-- T mark -->
-  <path d="M372 410 H652" stroke="#E6E8EB" stroke-width="64" stroke-linecap="round"/>
-  <path d="M512 410 V648" stroke="#E6E8EB" stroke-width="64" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A1B4D"/>
+      <stop offset="1" stop-color="#130D26"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFA06B"/>
+      <stop offset="0.55" stop-color="#FF5FA2"/>
+      <stop offset="1" stop-color="#C054F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect x="20" y="20" width="984" height="984" rx="214" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="8"/>
+  <!-- Open hexagonal aperture in the brand gradient, with a T mark. -->
+  <path d="M512 176 L803 344 L803 680 L512 848 L221 680 L221 344 Z" fill="none" stroke="url(#brand)" stroke-width="72" stroke-linejoin="round"/>
+  <path d="M368 404 H656" stroke="#F5F2FB" stroke-width="68" stroke-linecap="round"/>
+  <path d="M512 404 V650" stroke="#F5F2FB" stroke-width="68" stroke-linecap="round"/>
 </svg>

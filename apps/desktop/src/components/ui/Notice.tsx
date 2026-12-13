@@ -15,10 +15,8 @@ export function Notice({ tone = "info", children, className }: NoticeProps) {
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-3 rounded-(--radius-card) border px-4 py-3 text-[13px]",
-        tone === "error"
-          ? "border-danger/30 bg-danger-muted text-fg"
-          : "border-border-strong bg-surface-raised text-fg-muted",
+        "flex items-start gap-3 rounded-(--radius-card) border px-5 py-3.5 text-[13px]",
+        tone === "error" ? "border-danger/30 bg-danger-muted text-fg" : "glass text-fg-muted",
         className,
       )}
     >
