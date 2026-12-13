@@ -6,10 +6,10 @@ import {
   OctagonAlert,
   TriangleAlert,
 } from "lucide-react";
+import type { Verdict } from "@/lib/bindings";
 import { cn } from "@/lib/cn";
 
-/** Mirrors `tevriq_core::Verdict`. */
-export type Verdict = "clean" | "unknown" | "suspicious" | "pua" | "malicious";
+export type { Verdict };
 
 interface VerdictStyle {
   label: string;

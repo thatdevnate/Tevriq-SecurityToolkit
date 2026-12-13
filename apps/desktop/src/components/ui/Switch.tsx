@@ -41,3 +41,29 @@ export function SwitchRow({
     </div>
   );
 }
+
+interface InlineSwitchProps {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+/** A compact label + toggle for toolbars. */
+export function InlineSwitch({ label, checked, onCheckedChange }: InlineSwitchProps) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="text-[12.5px] text-fg-muted">
+        {label}
+      </label>
+      <RadixSwitch.Root
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        className="relative h-4.5 w-8 shrink-0 rounded-full bg-border-strong transition-colors duration-150 data-[state=checked]:bg-accent"
+      >
+        <RadixSwitch.Thumb className="block size-3.5 translate-x-0.5 rounded-full bg-fg transition-transform duration-150 data-[state=checked]:translate-x-4" />
+      </RadixSwitch.Root>
+    </div>
+  );
+}

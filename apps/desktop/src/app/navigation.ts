@@ -52,13 +52,6 @@ export const navigation: NavItem[] = [
     icon: Cpu,
     section: "inspect",
     description: "Every running program, who signed it, and where it was launched from.",
-    plannedFor: "v0.1",
-    planned: [
-      "Live process list and parent/child tree",
-      "Digital signature (Authenticode) verification for every executable",
-      "Flags for unsigned programs running from user-writable folders",
-      "CPU, memory, command line, and file location details",
-    ],
   },
   {
     path: "/network",
@@ -66,12 +59,6 @@ export const navigation: NavItem[] = [
     icon: Network,
     section: "inspect",
     description: "Active connections and listening ports, mapped to the program that owns them.",
-    plannedFor: "v0.1",
-    planned: [
-      "TCP and UDP connections for IPv4 and IPv6",
-      "Owning process for every connection",
-      "Listening ports exposed on your network",
-    ],
   },
   {
     path: "/startup",
@@ -79,12 +66,6 @@ export const navigation: NavItem[] = [
     icon: Power,
     section: "inspect",
     description: "Programs and tasks that run automatically when Windows starts.",
-    plannedFor: "v0.1",
-    planned: [
-      "Registry Run and RunOnce keys",
-      "Startup folders, scheduled tasks, and auto-start services",
-      "Signer and enabled state for every entry",
-    ],
   },
   {
     path: "/health",
