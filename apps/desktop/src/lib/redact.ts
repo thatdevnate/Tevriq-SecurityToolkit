@@ -13,7 +13,7 @@ export type Redactor = (value: string) => string;
 export const PLACEHOLDER_USER = "user";
 export const PLACEHOLDER_COMPUTER = "PC";
 
-function escape(text: string) {
+function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
@@ -26,7 +26,7 @@ export function createRedactor(identity: {
   const rules: [RegExp, string][] = [];
 
   if (user.length >= 2) {
-    const u = escape(user);
+    const u = escapeRegExp(user);
     // C:\Users\<name>\...  (and forward-slash variants)
     rules.push([
       new RegExp(`([\\\\/]Users[\\\\/])${u}(?=[\\\\/"']|$)`, "gi"),
@@ -38,7 +38,7 @@ export function createRedactor(identity: {
     rules.push([new RegExp(`^${u}$`, "i"), PLACEHOLDER_USER]);
   }
   if (computer.length >= 2) {
-    const c = escape(computer);
+    const c = escapeRegExp(computer);
     rules.push([new RegExp(`^${c}(?=\\\\|$)`, "i"), PLACEHOLDER_COMPUTER]);
     rules.push([new RegExp(`\\\\\\\\${c}(?=\\\\)`, "gi"), `\\\\${PLACEHOLDER_COMPUTER}`]);
   }
