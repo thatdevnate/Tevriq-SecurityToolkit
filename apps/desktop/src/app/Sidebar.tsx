@@ -19,7 +19,7 @@ export function Sidebar() {
   const { data: info } = useAppInfo();
 
   return (
-    <aside className="glass flex w-64 shrink-0 flex-col rounded-(--radius-panel)">
+    <aside className="glass flex w-[272px] shrink-0 flex-col rounded-(--radius-panel)">
       <div className="flex h-18 items-center gap-3 px-6">
         <LogoMark className="size-7 text-fg" />
         <span className="text-[19px] font-semibold tracking-[-0.01em]">Tevriq</span>

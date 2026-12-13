@@ -18,6 +18,11 @@ type Filter = "all" | "attention" | "unverified";
 
 const verdictRank = { malicious: 4, pua: 3, suspicious: 2, unknown: 1, clean: 0 } as const;
 
+/** Windows would not let a standard user read this process, so CPU and
+ * memory figures are unavailable rather than zero. */
+const unreadable = (p: ProcessInfo) => p.path == null && p.signature.status === "unavailable";
+const Dash = () => <span className="text-fg-subtle">—</span>;
+
 const columns: Column<ProcessInfo>[] = [
   {
     id: "name",
@@ -49,14 +54,14 @@ const columns: Column<ProcessInfo>[] = [
     header: "CPU",
     align: "right",
     sortValue: (p) => p.cpuPercent,
-    cell: (p) => formatPercent(p.cpuPercent),
+    cell: (p) => (unreadable(p) ? <Dash /> : formatPercent(p.cpuPercent)),
   },
   {
     id: "memory",
     header: "Memory",
     align: "right",
     sortValue: (p) => p.memoryKib,
-    cell: (p) => formatKib(p.memoryKib),
+    cell: (p) => (unreadable(p) ? <Dash /> : formatKib(p.memoryKib)),
   },
   {
     id: "verdict",
@@ -156,7 +161,7 @@ export function ProcessesPage() {
             rowKey={(p) => String(p.pid)}
             onRowClick={(p) => setSelectedPid(p.pid)}
             selectedKey={selectedPid != null ? String(selectedPid) : null}
-            initialSort={{ id: "verdict", desc: true }}
+            initialSort={{ id: "cpu", desc: true }}
           />
         )}
       </Card>
@@ -188,8 +193,18 @@ export function ProcessesPage() {
                       ? `PID ${selected.parentPid} (exited)`
                       : null,
                 ],
-                ["CPU", formatPercent(selected.cpuPercent)],
-                ["Memory", formatKib(selected.memoryKib)],
+                [
+                  "CPU",
+                  unreadable(selected)
+                    ? "Not available without administrator rights"
+                    : formatPercent(selected.cpuPercent),
+                ],
+                [
+                  "Memory",
+                  unreadable(selected)
+                    ? "Not available without administrator rights"
+                    : formatKib(selected.memoryKib),
+                ],
               ]}
             />
           </DetailSection>
