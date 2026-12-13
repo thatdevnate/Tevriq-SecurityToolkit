@@ -121,6 +121,30 @@ or `Pua` at most. See [ADR 0006](adr/0006-finding-and-verdict-model.md).
 | **Scheduled scans** | Per-user Windows Task Scheduler task invoking `tevriq-cli` | User |
 | **VirusTotal / AI** | HTTPS, user-supplied API keys | User, opt-in only |
 
+### Signature verification
+
+`WinVerifyTrust` is called first for an embedded Authenticode signature. Most
+built-in Windows binaries carry none; their hashes are listed in signed
+security catalogs, so Tevriq falls back to a catalog lookup
+(`CryptCATAdmin*` with SHA-256, then SHA-1). Without this fallback,
+`svchost.exe` and most of System32 would wrongly appear unsigned.
+
+Revocation is checked against the local certificate cache only
+(`WTD_REVOKE_NONE` + `WTD_CACHE_ONLY_URL_RETRIEVAL`). Online revocation would
+contact certificate servers for every file, contradicting the offline-by-
+default principle. Results are cached per path, size, and modification time.
+
+### Seeing service processes without elevation
+
+Standard users cannot open processes owned by `SYSTEM`, so their image path is
+normally unavailable. Tevriq enumerates running services through the Service
+Control Manager (any user may do this), maps each service PID to its
+registered `ImagePath`, and marks the result as coming from configuration
+rather than from the live process. On a typical machine this raises the
+share of verifiable processes from roughly 45% to 80% without admin rights.
+Truly protected processes (csrss, Defender) remain uninspectable, and the UI
+says so.
+
 ### Security score
 
 The score is a weighted sum of explicit, documented checks (Defender real-time
