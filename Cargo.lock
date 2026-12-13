@@ -3567,7 +3567,7 @@ dependencies = [
 
 [[package]]
 name = "tevriq-core"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
@@ -3579,7 +3579,7 @@ dependencies = [
 
 [[package]]
 name = "tevriq-desktop"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3599,7 +3599,7 @@ dependencies = [
 
 [[package]]
 name = "tevriq-storage"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "rusqlite",
  "serde_json",
@@ -3611,7 +3611,7 @@ dependencies = [
 
 [[package]]
 name = "tevriq-system"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "chrono",
  "rayon",
