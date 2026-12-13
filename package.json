@@ -1,0 +1,19 @@
+{
+  "name": "tevriq-workspace",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @tevriq/desktop tauri dev",
+    "build": "pnpm --filter @tevriq/desktop tauri build",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "pnpm --filter @tevriq/desktop typecheck",
+    "test": "pnpm --filter @tevriq/desktop test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11"
+  }
+}
