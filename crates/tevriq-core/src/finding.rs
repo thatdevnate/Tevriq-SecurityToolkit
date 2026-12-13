@@ -5,7 +5,7 @@
 //! detection sources may claim a [`Verdict::Malicious`], so a heuristic can
 //! never be presented to the user as a confirmed threat.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
@@ -162,7 +162,9 @@ pub struct Finding {
     pub evidence: Vec<Evidence>,
     /// What the finding is about: a file path, process name, registry key, etc.
     pub subject: String,
-    pub observed_at: DateTime<Utc>,
+    /// RFC 3339 timestamp.
+    #[specta(type = String)]
+    pub observed_at: Timestamp,
 }
 
 /// Inputs for [`Finding::new`].
@@ -201,7 +203,7 @@ impl Finding {
             source: input.source,
             evidence: input.evidence,
             subject: input.subject,
-            observed_at: Utc::now(),
+            observed_at: Timestamp::now(),
         })
     }
 }

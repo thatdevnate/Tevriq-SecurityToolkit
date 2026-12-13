@@ -7,10 +7,11 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+publish.workspace = true
 
 [dependencies]
 tevriq-core.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 sysinfo = { version = "0.40", default-features = false, features = ["system", "user"] }

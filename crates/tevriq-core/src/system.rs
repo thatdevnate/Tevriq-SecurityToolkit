@@ -2,7 +2,7 @@
 //! and startup entries. Collected by `tevriq-system`, assessed by
 //! [`crate::assess`].
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -96,7 +96,9 @@ pub struct ProcessInfo {
     pub cpu_percent: f32,
     /// Resident memory in KiB (kept within 32 bits for the IPC layer).
     pub memory_kib: u32,
-    pub started_at: Option<DateTime<Utc>>,
+    /// RFC 3339 timestamp.
+    #[specta(type = Option<String>)]
+    pub started_at: Option<Timestamp>,
     pub location: LocationKind,
     pub signature: SignatureInfo,
     pub assessment: Assessment,
