@@ -13,7 +13,7 @@ or re-detected by Defender.
 ## Decision
 
 - Quarantine is always user-initiated; never automatic.
-- Files are moved into `%LOCALAPPDATA%\Tevriq\quarantine\`, encrypted with
+- Files are moved into `%LOCALAPPDATA%\io.github.thatdevnate.tevriq\quarantine\`, encrypted with
   AES-256-GCM using a per-install key stored via Windows DPAPI, and renamed to
   an opaque ID.
 - Metadata (original path, SHA-256, size, ACL snapshot, timestamps, reason)
