@@ -51,7 +51,7 @@ const columns: Column<ConnectionInfo>[] = [
   {
     id: "name",
     header: "Process",
-    className: "max-w-0 w-[26%]",
+    className: "max-w-0 w-[20%]",
     sortValue: (c) => c.processName ?? "",
     cell: (c) => (
       <div className="min-w-0">
@@ -74,7 +74,7 @@ const columns: Column<ConnectionInfo>[] = [
   {
     id: "local",
     header: "Local",
-    className: "max-w-0",
+    className: "max-w-0 w-[19%]",
     sortValue: (c) => c.localPort,
     cell: (c) => (
       <span className="selectable block truncate font-mono text-[12px]">
@@ -85,7 +85,7 @@ const columns: Column<ConnectionInfo>[] = [
   {
     id: "remote",
     header: "Remote",
-    className: "max-w-0",
+    className: "max-w-0 w-[19%]",
     sortValue: (c) => c.remoteAddress ?? "",
     cell: (c) =>
       c.remoteAddress ? (
@@ -191,7 +191,7 @@ export function NetworkPage() {
       )}
 
       <Card>
-        <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
           <Segmented
             label="Filter connections"
             value={filter}

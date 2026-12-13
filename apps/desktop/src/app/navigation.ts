@@ -118,8 +118,8 @@ export const navigation: NavItem[] = [
 ];
 
 export const sectionLabels: Record<NavItem["section"], string | null> = {
-  overview: null,
+  overview: "Overview",
   inspect: "Inspect",
   protect: "Protect",
-  app: null,
+  app: "App",
 };

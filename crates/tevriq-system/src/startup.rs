@@ -84,6 +84,49 @@ pub fn winlogon_flags(value_name: &str, data: &str) -> Vec<Evidence> {
     }
 }
 
+/// Directories Windows searches for a program given without a folder, in
+/// order: System32, the Windows folder, then each `PATH` entry.
+pub fn search_path(locations: &KnownLocations, path_var: Option<&str>) -> Vec<String> {
+    let mut dirs = Vec::new();
+    if let Some(win) = &locations.windows_dir {
+        let win = win.trim_end_matches('\\');
+        dirs.push(format!(r"{win}\System32"));
+        dirs.push(win.to_string());
+    }
+    dirs.extend(
+        path_var
+            .unwrap_or_default()
+            .split(';')
+            .map(|d| d.trim().trim_matches('"').trim_end_matches('\\'))
+            .filter(|d| !d.is_empty())
+            .map(str::to_string),
+    );
+    dirs
+}
+
+/// Resolves a bare program name such as `explorer.exe` or `sc` to a full
+/// path the way Windows does, so it can be located and verified. Returns
+/// `None` if `name` already contains a folder or is not found.
+pub fn resolve_bare_executable(
+    name: &str,
+    dirs: &[String],
+    exists: impl Fn(&str) -> bool,
+) -> Option<String> {
+    let name = name.trim().trim_matches('"');
+    if name.is_empty() || name.contains(['\\', '/', ':']) {
+        return None;
+    }
+    let has_extension = Path::new(name).extension().is_some();
+    dirs.iter().find_map(|dir| {
+        let candidate = format!(r"{dir}\{name}");
+        if exists(&candidate) {
+            return Some(candidate);
+        }
+        let with_exe = format!("{candidate}.exe");
+        (!has_extension && exists(&with_exe)).then_some(with_exe)
+    })
+}
+
 fn stable_id(source: &StartupSource, name: &str) -> String {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -100,6 +143,7 @@ pub fn assess_entries(
     locations: &KnownLocations,
 ) -> Vec<StartupItem> {
     let env_lookup = |name: &str| std::env::var(name).ok();
+    let search_dirs = search_path(locations, std::env::var("PATH").ok().as_deref());
     let resolved: Vec<(RawStartupEntry, Option<String>)> = raw
         .into_iter()
         .map(|entry| {
@@ -111,7 +155,11 @@ pub fn assess_entries(
                     let expanded = expand_env(&entry.command, env_lookup);
                     executable_from_command(&expanded, |p| Path::new(p).is_file())
                 })
-                .map(|e| locations.resolve_image_path(&e));
+                .map(|e| locations.resolve_image_path(&e))
+                .map(|e| {
+                    resolve_bare_executable(&e, &search_dirs, |p| Path::new(p).is_file())
+                        .unwrap_or(e)
+                });
             (entry, exe)
         })
         .collect();
@@ -675,6 +723,50 @@ mod tests {
         assert_eq!(
             winlogon_flags("Userinit", r"C:\Windows\system32\userinit.exe, C:\evil.exe").len(),
             1
+        );
+    }
+
+    #[test]
+    fn resolves_bare_names_in_windows_search_order() {
+        let locations = KnownLocations {
+            windows_dir: Some(r"C:\Windows".into()),
+            ..KnownLocations::default()
+        };
+        let dirs = search_path(&locations, Some(r"C:\Tools;;C:\Other\"));
+        assert_eq!(
+            dirs,
+            [
+                r"C:\Windows\System32",
+                r"C:\Windows",
+                r"C:\Tools",
+                r"C:\Other"
+            ]
+        );
+
+        let exists = |p: &str| {
+            [
+                r"C:\Windows\explorer.exe",
+                r"C:\Windows\System32\sc.exe",
+                r"C:\Tools\agent.exe",
+            ]
+            .contains(&p)
+        };
+        assert_eq!(
+            resolve_bare_executable("explorer.exe", &dirs, exists).as_deref(),
+            Some(r"C:\Windows\explorer.exe")
+        );
+        assert_eq!(
+            resolve_bare_executable("sc", &dirs, exists).as_deref(),
+            Some(r"C:\Windows\System32\sc.exe")
+        );
+        assert_eq!(
+            resolve_bare_executable("agent.exe", &dirs, exists).as_deref(),
+            Some(r"C:\Tools\agent.exe")
+        );
+        assert_eq!(resolve_bare_executable("missing.exe", &dirs, exists), None);
+        assert_eq!(
+            resolve_bare_executable(r"C:\x\explorer.exe", &dirs, exists),
+            None
         );
     }
 

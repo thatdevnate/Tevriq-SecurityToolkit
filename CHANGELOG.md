@@ -6,6 +6,27 @@ All notable changes to Tevriq are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Refreshed visual design: glass panels, brand gradient, and a dashboard
+  led by a live program-trust gauge and a ranked needs-attention list.
+- **Hide personal details** privacy mode: replaces the Windows user name, PC
+  name, profile folder, and this PC's public IP address in everything Tevriq
+  shows.
+- `scripts/capture-screenshots.ps1` for reproducible README screenshots.
+
+### Fixed
+- Startup entries that name a program without a folder (such as
+  `explorer.exe` in Winlogon) are now resolved the way Windows does instead of
+  being reported as missing.
+- Processes that cannot be inspected without administrator rights show
+  "—" for CPU and memory instead of a misleading 0.
+- App data moved out of the install folder.
+- Replaced the unmaintained `chrono` dependency (RUSTSEC-2026-0543).
+
+### Changed
+- Install instructions now ask users to verify the SHA-256 checksum instead of
+  telling them to bypass SmartScreen.
+
 ## [0.1.0] - 2026-12-12
 
 First public preview.
